@@ -22,7 +22,7 @@ match the saved page snapshot exactly (105=100, 113=46, 200=Auto, 210=20°C, 211
 |---|---|
 | `advanced.html` | saved "Advanced settings" web page — the source of truth for the map |
 | `datalog.html` | saved cloud data-log page — **cloud timeseries only, ignored** for the map |
-| `parse-registers.js` | parses `advanced.html` → `registers.json` + `registers.csv` |
+| `registers-parser.js` | parses `advanced.html` → `registers.json` + `registers.csv` |
 | `registers.csv` | the register map (spreadsheet-friendly) |
 | `registers.json` | the register map (used by the reader) |
 | `evoair-read.js` | **read-only** Modbus client driven by the map |
@@ -122,7 +122,7 @@ Four registers are ×10 (everything else is `scale 1`):
 `EVB_Hyst` is the giveaway: its HTML value is fractional (`0.5`), which is impossible for a
 16-bit integer register unless it is scaled — the parser detects that case automatically from
 the decimal. The other three read as plain integers in the UI, so they are pinned via a small
-documented override list (`SCALE_OVERRIDES`) in `parse-registers.js`. Caveat: the 31 unreadable
+documented override list (`SCALE_OVERRIDES`) in `registers-parser.js`. Caveat: the 31 unreadable
 registers can't be checked this way, so their scale defaults to 1.
 
 ## Other caveats
