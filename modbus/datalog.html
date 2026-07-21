@@ -1,0 +1,2860 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+   <meta name="description" content="Bootstrap Admin App + jQuery">
+   <meta name="keywords" content="app, responsive, jquery, bootstrap, dashboard, admin">
+   <title>EvoCloud 
+
+-> ulrikashus
+
+</title>
+
+
+   <link rel="icon" type="image/png" sizes="32x32" href="/_static/evocontrol/acetec-favicon.png">
+
+   <!-- =============== VENDOR STYLES ===============-->
+   <!-- FONT AWESOME-->
+   <link rel="stylesheet" href="/_static/angle/vendor/fontawesome/css/font-awesome.min.css">
+   <!-- SIMPLE LINE ICONS-->
+   <link rel="stylesheet" href="/_static/angle/vendor/simple-line-icons/css/simple-line-icons.css">
+   <!-- ANIMATE.CSS-->
+   <link rel="stylesheet" href="/_static/angle/vendor/animate.css/animate.min.css">
+   <!-- WHIRL (spinners)-->
+   <link rel="stylesheet" href="/_static/angle/vendor/whirl/dist/whirl.css">
+   <!-- =============== PAGE VENDOR STYLES ===============-->
+   <!-- =============== BOOTSTRAP STYLES ===============-->
+   <link rel="stylesheet" href="/_static/angle/vendor/bootstrap/dist/css/bootstrap.css" id="bscss">
+
+   <!-- =============== APP STYLES ===============-->
+   <link rel="stylesheet" href="/_static/evocontrol/angle/css/app.css" id="maincss">
+
+   <link rel="stylesheet" href="/_static/evocontrol/angle/css/theme-evo.css">
+
+   <!-- MODERNIZR-->
+   <script src="/_static/angle/vendor/modernizr/modernizr.custom.js"></script>
+   <!-- JQUERY-->
+   <script src="/_static/angle/vendor/jquery/dist/jquery.js"></script>
+
+   <link href='https://fonts.googleapis.com/css?family=Source+Sans+Pro' rel='stylesheet' type='text/css'>
+
+   
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+
+</head>
+
+<body>
+
+<!--
+   <script type="text/javascript">
+      window.onerror = function(msg, url, line, col, error) {
+         // Note that col & error are new to the HTML 5 spec and may not be
+         // supported in every browser.  It worked for me in Chrome.
+         var extra = !col ? '' : '\ncolumn: ' + col;
+         extra += !error ? '' : '\nerror: ' + error;
+
+         // You can view the information in an alert to see things working like this:
+         var error_string = "Error: " + msg + "\nurl: " + url + "\nline: " + line + extra;
+         alert(error_string);
+         console.error(error_string);
+
+         // TODO: Report this error via ajax so you can keep track
+         //       of what pages have JS issues
+
+         var suppressErrorAlert = true;
+         // If you return true, then error alerts (like in older versions of
+         // Internet Explorer) will be suppressed.
+         return suppressErrorAlert;
+      };
+   </script>
+-->
+
+   
+    
+
+
+<!-- Modal -->
+
+<style type="css/text">
+    @media screen and (min-width: 768px) {
+
+        #registerUnitModal .modal-dialog  {width:75%;}
+
+    }
+</style>
+
+<script type="application/javascript">
+
+    $(window).load(function(){
+        
+        
+    });
+
+    $(document).ready(function () {
+        $('#registerUnitModal').on('hidden.bs.modal', function (e) {
+            window.location = '/evocloud/op/';
+        })
+    });
+
+    $(document).ready(function () {
+        $('#registerUnitModal').on('shown.bs.modal', function (e) {
+            var anchor_string = window.location.hash.substr(1);
+            if (anchor_string == 's') {
+                $('#accountTabs a[href="#subscription"]').tab('show');
+            }
+            if (anchor_string == 'groups') {
+                $('#accountTabs a[href="#groups"]').tab('show');
+            }
+            if (anchor_string == 'units') {
+                $('#accountTabs a[href="#units"]').tab('show');
+            }
+        })
+    });
+</script>
+
+<div class="modal fade" id="registerUnitModal" tabindex="-1" role="dialog" aria-labelledby="registerUnitModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="registerUnitModalLabel">
+                    Register unit
+                </h4>
+            </div>
+
+            <div class="modal-body">
+                
+
+                
+
+                <p>Enter the registration code* found on your unit to assign the unit to your EvoCloud account</p>
+
+                <form method="post">
+                    <input type='hidden' name='csrfmiddlewaretoken' value='WVE3Awnn0XH0p6G3NmXQYqO8mzZVh88lNelOgDWDRqD776Q6Ynp3KJYulNnRh8mY' />
+
+                    <div class="form-group">
+                        <label for="unit_registration_code">Registration code</label>
+                        <input type="text" class="form-control" id="unit_registration_code" name="unit_registration_code" placeholder="ABCD1234EFGH5678">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unit_name">Unit name</label>
+                        <input type="text" class="form-control" id="unit_name" name="unit_name" placeholder="(Optional) Your own name of this unit.">
+                    </div>
+
+                    <button type="submit" class="btn btn-lg btn-primary">Register unit</button>
+                </form>
+                <br>
+                <p class="">* The registration code can be found inside the menu system, see user manual on how to find it.</p>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+   
+
+    
+
+
+
+
+<!-- Modal -->
+<div class="modal fade" id="noRightModal" tabindex="-1" role="dialog" aria-labelledby="noRightModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h3 class="modal-title" id="noRightModalLabel">This function requires a higher account level!</h3>
+      </div>
+      <div class="modal-body">
+          <p class="lead">
+            Read more about our account types <a target="_blank" href="https://www.acetec.se/evocloud/">here</a>.
+            <br><br>
+            Place your subscription <a target="_blank" href="https://se.aceteconline.com/c/abonnemang/">here</a>.
+          </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<div class="modal fade" id="subscriptionAlertModal" tabindex="-1" role="dialog" aria-labelledby="subscriptionAlertModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h3 class="modal-title" id="subscriptionAlertModalLabel">Change or renew subscription</h3>
+      </div>
+      <div class="modal-body">
+          <p class="lead">
+            Read more about our account types <a target="_blank" href="https://www.acetec.se/evocloud/">here</a>.
+            <br><br>
+            Place your subscription <a target="_blank" href="https://se.aceteconline.com/c/abonnemang/">here</a>.
+          </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+   <div class="wrapper">
+      <!-- top navbar-->
+      <header class="topnavbar-wrapper">
+         <!-- START Top Navbar-->
+         <nav role="navigation" class="navbar topnavbar">
+            <!-- START navbar header-->
+            <div class="navbar-header">
+               <a href="/evocloud/" class="navbar-brand">
+                  <div class="brand-logo">
+                     <img src="/_static/evocontrol/img/2020/acetec-logo-primary-mono-dark.png" alt="EvoCloud" class="img-responsive" style="height: 30px;">
+                  </div>
+                  <div class="brand-logo-collapsed">
+                  </div>
+               </a>
+            </div>
+            <!-- END navbar header-->
+            <!-- START Nav wrapper-->
+            <div class="nav-wrapper">
+               <!-- START Left navbar-->
+               <ul class="nav navbar-nav">
+                  <li>
+                     <!-- Button used to collapse the left sidebar. Only visible on tablet and desktops-->
+                     <a href="#" data-toggle-state="aside-collapsed" class="hidden-xs">
+                        <em class="fa fa-navicon"></em>
+                     </a>
+                     <!-- Button to show/hide the sidebar on mobile. Visible on mobile only.-->
+                     <a href="#" data-toggle-state="aside-toggled" data-no-persist="true" class="visible-xs sidebar-toggle">
+                        <em class="fa fa-navicon"></em>
+                     </a>
+                  </li>
+               </ul>
+               <!-- END Left navbar-->
+               <!-- START Right Navbar-->
+               <ul class="nav navbar-nav navbar-right" style="display: none">
+                  <!-- Search icon-->
+                  <li>
+                     <a href="#" data-search-open="">
+                        <em class="icon-magnifier"></em>
+                     </a>
+                  </li>
+                  <!-- START Offsidebar button-->
+                  <li>
+                     <a href="#" data-toggle-state="offsidebar-open" data-no-persist="true">
+                        <em class="icon-notebook"></em>
+                     </a>
+                  </li>
+                  <!-- END Offsidebar menu-->
+               </ul>
+               <!-- END Right Navbar-->
+            </div>
+            <!-- END Nav wrapper-->
+            <!-- START Search form-->
+             <!--
+            <form role="search" action="search.html" class="navbar-form">
+               <div class="form-group has-feedback">
+                  <input type="text" placeholder="Type and hit enter ..." class="form-control">
+                  <div data-search-dismiss="" class="fa fa-times form-control-feedback"></div>
+               </div>
+               <button type="submit" class="hidden btn btn-default">Submit</button>
+            </form>
+            -->
+            <!-- END Search form-->
+         </nav>
+         <!-- END Top Navbar-->
+      </header>
+
+      <!-- sidebar-->
+      <aside class="aside">
+         <!-- START Sidebar (left)-->
+         <div class="aside-inner">
+            <nav data-sidebar-anyclick-close="" class="sidebar">
+               <!-- START sidebar nav-->
+               <ul class="nav">
+                  <!-- Iterates over all sidebar items-->
+                  <li class="nav-heading ">
+
+                       
+                       
+                            <script type="application/javascript">
+                                function changeOwnGroup(selectObject) {
+                                    var value = selectObject.value;
+                                    // alert("Change to "+value);
+
+                                    var postData = {
+                                        "csrfmiddlewaretoken": "WVE3Awnn0XH0p6G3NmXQYqO8mzZVh88lNelOgDWDRqD776Q6Ynp3KJYulNnRh8mY",
+                                        "group_id": value
+                                    };
+
+                                    var jqxhr = $.post( "/evocloud/api/2016-06/account/", postData, function() {
+                                    // Reload page if success
+                                      location.reload();
+                                    })
+                                      .fail(function() {
+                                        alert( "error" );
+                                      })
+                                      .always(function() {
+                                      //  alert( "finished" );
+                                      });
+
+                                    // Perform other work here ...
+
+                                    // Set another completion function for the request above
+                                    jqxhr.always(function() {
+                                    //  alert( "second finished" );
+                                    });
+                                };
+
+                            </script>
+
+                            <div class="form-group" style="margin-right: 20px;">
+                               <select name="new_group_membership" id="new_group_membership" class="form-control m-b" onchange="changeOwnGroup(this);">
+                                 
+                                 <option value="507" selected>Grupp för Matthew Gream</option>
+                                 
+                               </select>
+                            </div>
+
+                        
+
+                  </li>
+                  <li class="nav-heading ">
+                     <span data-localize="sidebar.heading.HEADER">Meny</span>
+                  </li>
+
+                   
+                   
+                     <li class="active">
+                        <a href="/evocloud/equipment/home/">
+                           <em class="fa fa-home"></em>
+                           <span>Units</span>
+                        </a>
+                     </li>
+                   
+
+                   
+                   
+                     <li >
+                        <a href="/evocloud/op/account/">
+                           <em class="fa fa-user-circle"></em>
+                           <span>Account: Matthew</span>
+                        </a>
+                     </li>
+                   
+
+                    <li>
+                        <a href="/evocloud/logout/" %}">
+                           <em class="fa fa-sign-out"></em>
+                           <span>Log out</span>
+                        </a>
+                     </li>
+
+                    <!--
+                        ADMINISTRATION PART
+                    -->
+                   
+                   
+
+                    <!--
+                        SUPER ADMINISTRATION PART
+                    -->
+                   
+                   
+
+
+                   
+                   
+
+                   
+                   
+
+                   
+                   
+
+                  <!--
+                  <li class=" ">
+                     <a href="#menuid" title="Menu" data-toggle="collapse">
+                        <em class="icon-folder"></em>
+                        <span data-localize="sidebar.nav.menu.MENU">Menu</span>
+                     </a>
+                     <ul id="menuid" class="nav sidebar-subnav collapse">
+                        <li class="sidebar-subnav-header">Menu</li>
+                        <li class=" ">
+                           <a href="submenu.html" title="Sub Menu">
+                              <span data-localize="sidebar.nav.menu.SUBMENU">Sub Menu</span>
+                           </a>
+                        </li>
+                     </ul>
+                  </li>
+                  -->
+               </ul>
+               <!-- END sidebar nav-->
+            </nav>
+         </div>
+         <!-- END Sidebar (left)-->
+      </aside>
+
+      <!-- offsidebar-->
+      <aside class="offsidebar hide">
+         <!-- START Off Sidebar (right)-->
+         <nav>
+            <div role="tabpanel">
+               <!-- Nav tabs-->
+               <ul role="tablist" class="nav nav-tabs nav-justified">
+                  <li role="presentation" class="active">
+                     <a href="#app-settings" aria-controls="app-settings" role="tab" data-toggle="tab">
+                        <em class="icon-bell fa-lg"></em>
+                     </a>
+                  </li>
+                  <li role="presentation">
+                     <a href="#app-chat" aria-controls="app-chat" role="tab" data-toggle="tab">
+                        <em class="icon-equalizer fa-lg"></em>
+                     </a>
+                  </li>
+               </ul>
+               <!-- Tab panes-->
+               <div class="tab-content">
+                  <div id="app-settings" role="tabpanel" class="tab-pane fade in active">
+                     <h3 class="text-center text-thin">Alarms</h3>
+                  </div>
+               </div>
+            </div>
+         </nav>
+         <!-- END Off Sidebar (right)-->
+      </aside>
+
+      <!-- Main section-->
+      <section>
+         <!-- Page content-->
+         <div class="content-wrapper">
+            <div class="content-heading">
+               <!-- START Language list-->
+                     <!--
+               <div class="pull-right">
+                  <div class="btn-group">
+                     <button type="button" data-toggle="dropdown" class="btn btn-default">English</button>
+                     <ul role="menu" class="dropdown-menu dropdown-menu-right animated fadeInUpShort">
+                        <li><a href="#" data-set-lang="en">English</a>
+                        </li>
+                        <li><a href="#" data-set-lang="es">Spanish</a>
+                        </li>
+                     </ul>
+                  </div>
+               </div>
+               -->
+               <!-- END Language list    -->
+                
+Unit ulrikashus
+
+
+                <!--small data-localize="dashboard.WELCOME"></small-->
+                </div>
+
+                
+
+                
+
+
+    
+
+
+    <script type="text/javascript" src="/_static/js/byteport-websocket-support.js"></script>
+
+<script type="text/javascript" src="/_static/js/byteport-dc-support.js"></script>
+
+<script type="text/javascript" src="/_static/js/byteport-gui-utils.js"></script>
+
+<script type="application/javascript">
+
+    var websocket_uri = "wss://evocloud.acetec.se/ws/";
+    var csrf_token = "WVE3Awnn0XH0p6G3NmXQYqO8mzZVh88lNelOgDWDRqD776Q6Ynp3KJYulNnRh8mY";
+    var dc_support;
+
+    // Generate the URL with a placeholder for the equipment.id
+    var set_field_request_service_url = '/evocloud/api/2016-06/equipment/control/1234567890/';
+
+    function initDCForEquipment(namespace_name, device_uid, equipment_id, onWebsocketDataReceived) {
+
+        // make the replacement for the URL
+        set_field_request_service_url = set_field_request_service_url.replace("1234567890", equipment_id);
+
+        /**
+         * Start the DC Engine
+         *   this provide an AJAX-method to set fields
+         *   dc_support.ajax_post_set_field_request(this, [NAMESPACE NAME], [DEVICE UID], [SET FIELD NAME])
+        */
+        if (dc_support) {
+            dc_support.close();
+            evocontrol_log("Websockets disconnected!")
+        }
+
+        dc_support = new DCWebSocketEngine(namespace_name, device_uid, websocket_uri, csrf_token, set_field_request_service_url, evocontrol_log, cornerMessage, onWebsocketDataReceived);
+        evocontrol_log("Websockets connected!");
+
+    }
+
+    function evocontrol_log(message) {
+        // console.log("EVO: "+ message);
+    }
+
+    window.addEventListener('beforeunload', function () {
+    // Close the WebSocket connection
+    if (dc_support) {
+        dc_support.close();
+    }
+});
+</script>
+
+
+<script type="application/javascript">
+    /**
+        Disable Buttons and Inputs by default. Users of this script need to enable it.
+    */
+    $(document).ready(function () {
+        
+            $('.set_button').prop("disabled", false);
+            $('.set_field_input').prop("disabled", false);
+        
+    });
+</script>
+
+
+
+    <script type="application/javascript">
+        var namespace_name = "acetec";
+        var device_uid = "80-1f-12-76-a8-d2";
+
+        // Add a handler function that takes the name and value of the field
+        var dcGUIUpdateHandlers =[];
+
+        registerDCUpdateHandler(defaultDCUpdateHandler);
+
+        $(document).ready(function () {
+            initDCForEquipment(namespace_name, device_uid, "288", onWebsocketDataReceived);
+        });
+
+
+        // Need to define one of these to hook into the GUI update calls on websocket updates.
+        function onWebsocketDataReceived(msg) {
+            evocontrol_log('Message from Websocket: ' + msg);
+
+            // modify JSON, replace ' with "
+            msg = msg.replace(/'/g, "\"");
+
+            // Should see what kind of message was sent
+            var packet = jQuery.parseJSON(msg);
+
+            var set_field_mappings = packet['set_fields'];
+
+            for (var set_field_name in set_field_mappings) {
+                if (!set_field_mappings.hasOwnProperty(set_field_name)) continue;
+                var value = set_field_mappings[set_field_name];
+
+                // And call all registered handlers
+                callAllDCUpdateHandlers(set_field_name, value);
+
+                // Stop progress etc.
+                dc_support.cancel_progress_indication();
+
+            }
+        }
+
+        function defaultDCUpdateHandler(name, value) {
+            evocontrol_log("Default GUI handler: Handling "+name+" = "+value);
+        }
+
+        function registerDCUpdateHandler(f) {
+            evocontrol_log("Registering handler " + f.name + "()");
+            dcGUIUpdateHandlers.push(f);
+        }
+
+        function callAllDCUpdateHandlers(set_field_name, value) {
+            // Call all registered gui update handler functions
+            for (i = 0; i < dcGUIUpdateHandlers.length; i++) {
+                dcGUIUpdateHandlers[i](set_field_name, value);
+            }
+        }
+
+        // If we do this on the selector, we can select elements by id containing dots
+        function escape_for_dom_select(text) {
+            return text.split('.').join('\\.');
+        }
+
+        
+
+    </script>
+
+    
+
+    
+        
+
+        
+            
+
+
+
+    <!--
+    /**
+
+       DC Update script for this page
+       ==============================
+
+       Note: All gauges are prefixed with bpg_ and dots are replaced with double underscore, like so:
+
+             gauge_id = "bpg_"+set_field_name.replace(/\./g, '__');
+
+       To update a gauge, do it like this:
+       $('#bpg_Measure__Sensor_rh__rh').attr('data-value', 10);
+
+        NOTE Including it since it is rather big
+    */
+    -->
+    
+
+
+<script type="application/javascript">
+
+    var ACTIVE_CLASS = 'active'
+
+    // cache selector
+    var cs;
+
+    /*
+     *
+     * Must  cache the following values, they need to be updated by the websockets data received function
+     *
+     */
+
+    /*
+    var statusHeatRecycling = ;
+    var statusEletricalHeat = ;
+    var statusCold          = 0;
+    */
+
+    // Common to all unit types (but not used in current UI).
+    /**
+    var statusAlarm         = 2;
+    var statusRemote        = 3;
+    var statusInternet      = 3;
+    */
+
+    var tempSpar = 20;
+    var tempKomf = 21;
+    var tempForc = 21;
+    var tempExt1 = 20;
+    var tempExt2 = 20;
+
+    var tempFRTSpar = -2;
+    var tempFRTKomf = -2;
+    var tempFRTForc = -2;
+    var tempFRTExt1 = -2;
+    var tempFRTExt2 = -2;
+
+    // Enum definitions that are used to map value (int) to enum_value (string)
+    var Various__Mode__Eco__enum_elements = ["OFF", "ON"];
+    var Various__Mode__Timer_elements = ["OFF", "ON"];
+
+    
+    var Temperature__Control_Mode__enum_elements = ["SUPPLAY_AIR", "EXHAUST_AIR", "AUTO", "FRT"];
+    
+
+    var Measure__op_mode__current__enum_elements = ["OFF", "STOP", "ECONOMY", "COMFORT", "FORCED", "OVERPRESSURE", "FORCEDTIMER", "EXTERNAL_FIRE", "EXTERNAL_STOP", "EXTERNAL_ECONOMY", "EXTERNAL_COMFORT", "EXTERNAL_FORCED", "EXTERNAL_1", "EXTERNAL_2", "TIMER_OFF", "TIMER_ECONOMY", "TIMER_COMFORT", "TIMER_FORCED", "TIMER_EXTERNAL_1", "TIMER_EXTERNAL_2", "TIMER_ECONOMY_AIRQ", "TIMER_COMFORT_AIRQ", "TIMER_FORCED_AIRQ"];
+    var Measure__op_mode__second__enum_elements = ["OFF", "DEFROST", "KEEP_VARM", "FREEZE_PROTECTION", "COOL_RECOVERY", "FREE_COOL", "EMERGENCY_RUN", "HUMIDITY_REDUCTION", "WINTER_MODE", "DE_ICEING", "VVX_CHECK", "STARTUP", "PRESENCE"];
+
+    // Global vars
+    var temperature_control_mode;
+    var current_mode;
+    var timer_mode;
+
+    // What to change when clicking [+] or [-]
+    var current_temp_name;
+    var current_temp_value;
+
+    // Right (frontend check only)
+    
+    
+    var VIEW_RIGHT_eq_main_write = true;
+    
+
+    var op_modes_local = {
+        
+            OFF: "Standby",
+        
+            STOP: "Stop",
+        
+            ECONOMY: "Economy",
+        
+            COMFORT: "Comfort",
+        
+            FORCED: "Forced",
+        
+            OVERPRESSURE: "Overpressure Time",
+        
+            FORCEDTIMER: "Forced Time",
+        
+            EXTERNAL_FIRE: "External Fire",
+        
+            EXTERNAL_STOP: "External Stop",
+        
+            EXTERNAL_ECONOMY: "External Economy",
+        
+            EXTERNAL_COMFORT: "External Comfort",
+        
+            EXTERNAL_FORCED: "External Forced",
+        
+            EXTERNAL_1: "External 1",
+        
+            EXTERNAL_2: "External 2",
+        
+            TIMER_OFF: "Timer Off",
+        
+            TIMER_ECONOMY: "Timer Economy",
+        
+            TIMER_COMFORT: "Timer Comfort",
+        
+            TIMER_FORCED: "Timer Forced",
+        
+            TIMER_EXTERNAL_1: "Timer External 1",
+        
+            TIMER_EXTERNAL_2: "Timer External 2",
+        
+            TIMER_ECONOMY_AIRQ: "Timer Economy AirQ",
+        
+            TIMER_COMFORT_AIRQ: "Timer Comfort AirQ",
+        
+            TIMER_FORCED_AIRQ: "Timer Forced AirQ",
+        
+    };
+
+    $(document).ready(function () {
+        registerDCUpdateHandler(guiUpdateHandlerForBoxTools);
+
+        onPageReloadInit();
+
+        /**
+         * Click handler for all buttons in this view. Every page need of these
+         */
+
+        $( ".evocontrol_equipment_function_button" ).click(function() {
+            if (!VIEW_RIGHT_eq_main_write) {
+                $('#noRightModal').modal();
+            } else {
+                if(this.id) {
+                    var equipment = $('#'+this.id);
+
+                    var value = equipment.data('value');
+
+                    evocontrol_log("You clicked "+this.id+"   Value="+value);
+
+                    if (this.id == 'Various__Mode__Eco') {
+                        if (value == 0) {
+                            value = 1;
+                        } else {
+                            value = 0;
+                        }
+                        make_set_field_request('Various.Mode.Eco', value);
+                    }
+                    if (this.id == 'current_temp_plus') {
+                        value = current_temp_value + 1;
+                        make_set_field_request(current_temp_name, value);
+                    }
+                    if (this.id == 'current_temp_minus') {
+                        value = current_temp_value - 1;
+                        make_set_field_request(current_temp_name, value);
+                    }
+
+                    if (this.id == 'Requested_op_mode_current__ECONOMY') {
+                        make_set_field_request('Various.Mode.Current', 2);
+                    }
+                    if (this.id == 'Requested_op_mode_current__COMFORT') {
+                        make_set_field_request('Various.Mode.Current', 3);
+                    }
+                    if (this.id == 'Requested_op_mode_current__FORCED') {
+                        make_set_field_request('Various.Mode.Current', 4);
+                    }
+                    if (this.id == 'Requested_op_mode_current__EXTERNAL') {
+                        //make_set_field_request('Various.Mode.Current', value);
+                    }
+
+                    if (this.id == 'Various__Mode__Timer') {
+                        if (value == 0) {
+                            value = 1;
+                        } else {
+                            value = 0;
+                        }
+                        make_set_field_request('Various.Mode.Timer', value);
+                    }
+                    if (this.id == 'Requested_op_mode_current__OVERPRESSURE') {
+                        make_set_field_request('Various.Mode.Current', 5);
+                    }
+                    if (this.id == 'Requested_op_mode_current__FORCEDTIMER') {
+                        make_set_field_request('Various.Mode.Current', 6);
+                    }
+                    if (this.id == 'Requested_op_mode_current__STOP') {
+                        make_set_field_request('Various.Mode.Current', 1);
+                    }
+
+                } else {
+                    alert("ERROR: No id on button!");
+                }
+            }
+        });
+    });
+
+    function onPageReloadInit() {
+
+        var temperature_control_mode_value = '2';
+        var current_mode_value = '1';
+        var eco_value = '0';
+        var timer_value = '0';
+
+        //
+        // TODO: Signal if online or not. Probably redirect and disable and poll for online?
+        //
+        // setStatusRow();
+
+        //
+        // Temperature.Control.Mode
+        //   ( Need to set this first, so we know what mode to alter when +/- buttons are used )
+        setTemperatureControlMode(temperature_control_mode_value);
+
+        //
+        // Measure.op_mode.current
+        //
+        setCurrentMode(current_mode_value);
+
+        //
+        // Various.Mode.Eco
+        //
+        setEcoMode(eco_value);
+
+        //
+        // Various.Mode.Timer
+        //
+        setTimer(timer_value);
+    }
+
+    function guiUpdateHandlerForBoxTools(set_field_name, value) {
+        /**
+         *
+         * Expected set fields that are handled:
+         *
+         *  Various.Mode.Eco
+         *  Measure.op_mode.current
+         *
+         *  Temperature.Temp.Spar
+         *  Temperature.Temp.Komf
+         *  Temperature.Temp.Forc
+         *
+         */
+
+        switch(set_field_name) {
+            /*
+            case 'Various.Status_Row.HEAT_RECYCLING':
+                statusHeatRecycling = value;
+                setStatusRow();
+                break;
+            case 'Various.Status_Row.ELECTRIC_HEAT':
+                statusEletricalHeat = value;
+                setStatusRow();
+                break;
+            case 'Various.Status_Row.COLD':
+                statusCold = value;
+                setStatusRow();
+                break;
+            case 'Various.Status_Row.ALARM':
+                statusAlarm = value;
+                setStatusRow();
+                break;
+            case 'Various.Status_Row.REMOTE':
+                statusRemote = value;
+                setStatusRow();
+                break;
+            case 'Various.Status_Row.INTERNET':
+                statusInternet = value;
+                setStatusRow();
+                break;
+            */
+
+            case 'Temperature.Control_Mode':
+                setTemperatureControlMode(value);
+                break;
+            case 'Various.Mode.Eco':
+                setEcoMode(value);
+                break;
+            case 'Measure.op_mode.current':
+                setCurrentMode(value);
+                break;
+            case 'Measure.op_mode.second':
+                setSecondMode(value);
+                break;
+            case 'Various.Mode.Timer':
+                setTimer(value);
+                break;
+
+            case 'Temperature.Temp.Spar':
+                tempSpar = value;
+                setTemperature();
+                break;
+            case 'Temperature.Temp.Komf':
+                tempKomf = value;
+                setTemperature();
+                break;
+            case 'Temperature.Temp.Forc':
+                tempForc = value;
+                setTemperature();
+                break;
+            // default:
+                //console.error("Unhandled set field name: "+set_field_name);
+        }
+    }
+
+    function setStatusRow() {
+
+        // Clear all status classes
+        $('.evo_status_icon').alterClass('*_ON');
+
+        /**
+        if (statusHeatRecycling) {
+            $('#Various__Status_Row__HEAT_RECYCLING__ON').addClass('Various__Status_Row__HEAT_RECYCLING__ON');
+        }
+        if (statusEletricalHeat) {
+            $('#Various__Status_Row__ELECTRIC_HEAT__ON').addClass('Various__Status_Row__ELECTRIC_HEAT__ON');
+        }
+        */
+
+        if (statusCold) {
+            $('#Various__Status_Row__COLD__ON').addClass('Various__Status_Row__COLD__ON');
+        }
+        if (statusAlarm) {
+            $('#Various__Status_Row__ALARM__ON').addClass('Various__Status_Row__ALARM__ON');
+        }
+        if (statusRemote) {
+            $('#Various__Status_Row__REMOTE__ON').addClass('Various__Status_Row__REMOTE__ON');
+        }
+        if (statusInternet) {
+            $('#Various__Status_Row__INTERNET__ON').addClass('Various__Status_Row__INTERNET__ON');
+        }
+    }
+
+    function setTemperatureControlMode(value) {
+        evocontrol_log("Temprature control mode: "+value);
+        temperature_control_mode = Temperature__Control_Mode__enum_elements[value];
+    }
+
+    function setCurrentMode(value) {
+        evocontrol_log("Current mode: "+value);
+
+        current_mode = Measure__op_mode__current__enum_elements[value];
+
+        // Remove any selected class
+        $('.Requested_op_mode_current__selected').removeClass(ACTIVE_CLASS).removeClass('Requested_op_mode_current__selected');
+
+        // Add class to the correct controller
+        cs = $('#Requested_op_mode_current__'+current_mode);
+        cs.addClass(ACTIVE_CLASS);
+
+        // Look up from ENUM_VALUE to translated text to set to the text box
+        $('#mode_text_header').html(op_modes_local[current_mode]);
+
+        // For class removal above
+        cs.addClass('Requested_op_mode_current__selected');
+
+        // Not really needed as each button carries an exact value
+        cs.data('value', value);
+
+        setTemperature();
+    }
+
+    function setSecondMode(value) {
+        // second_mode_text_header
+
+        second_mode = Measure__op_mode__second__enum_elements[value];
+
+        if (second_mode == 'OFF') {
+            $('#second_mode_text_header').html("");
+        } else {
+            // Look up from ENUM_VALUE to translated text to set to the text box
+            $('#second_mode_text_header').html(" - " + op_modes_local[second_mode]);
+        }
+    }
+
+    function setTimer(value) {
+        timer_mode = Various__Mode__Timer_elements[value];
+
+        cs = $('#Various__Mode__Timer');
+        cs.data('value', value);
+
+        if (timer_mode == 'ON') {
+            cs.addClass('active');
+            cs.addClass('Timer__selected');
+        } else {
+            cs.removeClass('active');
+            cs.removeClass('Timer__selected');
+        }
+    }
+
+    var spar_modes = ['ECONOMY', 'EXTERNAL_ECONOMY', 'TIMER_ECONOMY','TIMER_ECONOMY_AIRQ'];
+    var komf_modes = ['COMFORT','EXTERNAL_COMFORT', 'EXTERNAL_COMFORT', 'TIMER_COMFORT_AIRQ'];
+    var forc_modes = ['FORCED', 'OVERPRESSURE', 'FORCEDTIMER', 'EXTERNAL_FORCED', 'TIMER_FORCED', 'TIMER_FORCED_AIRQ'];
+    var ext1_modes = ['EXTERNAL_1', 'TIMER_EXTERNAL_1'];
+    var ext2_modes = ['EXTERNAL_2', 'TIMER_EXTERNAL_2'];
+
+    function setTemperature() {
+        /**
+         * Based on documentation from Magnus Johansson, Acetec. (see gdoc)
+         */
+
+        // Default to blank, this is only GUI so ok.
+        current_temp_value = ' ';
+
+        if (temperature_control_mode != 'FRT'){
+            if (current_mode.inList(spar_modes)) {
+                current_temp_value = tempSpar;
+                current_temp_name = 'Temperature.Temp.Spar';
+            } else if (current_mode.inList(komf_modes)) {
+                current_temp_value = tempKomf;
+                current_temp_name = 'Temperature.Temp.Komf';
+            } else if (current_mode.inList(forc_modes)) {
+                current_temp_value = tempForc;
+                current_temp_name = 'Temperature.Temp.Forc';
+            } else if (current_mode.inList(ext1_modes)) {
+                current_temp_value = tempExt1;
+                current_temp_name = 'Temperature.Temp.Ext1';
+            } else if (current_mode.inList(ext2_modes)) {
+                current_temp_value = tempExt2;
+                current_temp_name = 'Temperature.Temp.Ext2';
+            }
+        } else {
+            if (current_mode.inList(spar_modes)) {
+                current_temp_value = tempFRTSpar;
+                current_temp_name = 'Temperature.Temp.FRT.Spar';
+            } else if (current_mode.inList(komf_modes)) {
+                current_temp_value = tempFRTKomf;
+                current_temp_name = 'Temperature.Temp.FRT.Komf';
+            } else if (current_mode.inList(forc_modes)) {
+                current_temp_value = tempFRTForc;
+                current_temp_name = 'Temperature.Temp.FRT.Forc';
+            } else if (current_mode.inList(ext1_modes)) {
+                current_temp_value = tempFRTExt1;
+                current_temp_name = 'Temperature.Temp.FRT.Ext1';
+            } else if (current_mode.inList(ext2_modes)) {
+                current_temp_value = tempFRTExt2;
+                current_temp_name = 'Temperature.Temp.FRT.Ext2';
+            }
+        }
+
+        setTemperatureForMode(current_temp_value);
+    }
+
+    function setEcoMode(value) {
+        var current_eco = Various__Mode__Eco__enum_elements[value];
+
+        cs = $('#Various__Mode__Eco');
+        cs.data('value', value);
+        if (current_eco == 'ON') {
+            cs.addClass('active');
+            cs.addClass('Eco__Mode__selected');
+        } else {
+            cs.removeClass('active');
+            cs.removeClass('Eco__Mode__selected');
+        }
+    }
+
+    function setTemperatureForMode(temperature) {
+        evocontrol_log("Current temperature: "+temperature);
+        // And set the value
+        $('#temperature_for_current_mode').html(temperature);
+    }
+
+    /**
+
+        We use a custom set field reuest method instead of calling it through the byteport-dc-support.js.
+    */
+    function make_set_field_request(set_field_request_name, set_field_request_value) {
+
+        var csrf_token = "WVE3Awnn0XH0p6G3NmXQYqO8mzZVh88lNelOgDWDRqD776Q6Ynp3KJYulNnRh8mY";
+
+        $.ajax({
+            type: "POST",
+            url: "/evocloud/api/2016-06/equipment/control/288/",
+            data: {csrfmiddlewaretoken: csrf_token, name: set_field_request_name, value: set_field_request_value},
+
+            /**
+             * Note, the following methods are just success/error of the AJAX call to perform the request
+             * whether the actual request vs the device succeeded or not is signaled through the websocket!
+             */
+            success: function (data) {
+                evocontrol_log('Set request performed for ' + set_field_request_name + '=' + set_field_request_value);
+            },
+            error: function (data) {
+                console_log('Set request failed for ' + set_field_request_name + '=' + set_field_request_value);
+                //endProgressIndication();
+            }
+        });
+
+        // TODO: Start timer that will enable input / give feedback
+    }
+</script>
+
+
+    <style>
+        .evocontrol_equipment_function_button {
+            width: 100px;
+            color: #ccc;
+        }
+        .Requested_op_mode_current__selected {
+        /**
+            border-color: #555;
+            border-width: 3px;
+        */
+            text-color: white;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .Eco__Mode__selected {
+            text-color: white;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .Timer__selected {
+            text-color: white;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .Requested_op_mode_current__NOT__selected {
+        }
+    </style>
+    <div class="list-group-item" >
+        <table class="wd-wide">
+            <tbody>
+            <tr>
+                <td rowspan="2" class="wd-xs" style="width: 10px; height: 80px; min-width: 2px; background-color: #ff8517">
+                </td>
+
+                <td class="wd-xs">
+                    <div class="ph">
+                        <p class="m0 text-muted">
+                            <h5>B-Larm</h5>
+                            <h5>EvoAir A100S G3</h5>
+                        </p>
+                    </div>
+                </td>
+
+                <td class="wd-sm hidden-xs hidden-sm">
+                    <a  href="/evocloud/equipment/main/288/" >
+                        <div class="ph">
+                            <h4 class="media-box-heading">ulrikashus</h4>
+                        </div>
+                    </a>
+                </td>
+
+                <td class="wd-sm">
+                    <div class="ph">
+                        <nobr>
+                            <h4><nobr id="mode_text_header">Stop</nobr><nobr id="second_mode_text_header"> - Off</nobr></h4>
+                        </nobr>
+                    </div>
+                </td>
+
+                <td class="wd-xs">
+                    <div class="ph">
+                        <h5></h5>
+                    </div>
+                </td>
+
+            </tr>
+
+            <tr>
+                <td>
+                    <div style="width: 100px"></div>
+                </td>
+                <td colspan="3">
+
+                    <div class="row">
+
+                        <button type="button" class="btn btn-success btn-outline evocontrol_equipment_function_button" id="Various__Mode__Eco" >Eco</button>
+                        <button type="button" class="btn btn-primary btn-outline evocontrol_equipment_function_button" id="Requested_op_mode_current__ECONOMY" >Economy</button>
+
+                        <button type="button" class="btn btn-primary btn-outline evocontrol_equipment_function_button" id="Requested_op_mode_current__COMFORT" >Comfort</button>
+                        <button type="button" class="btn btn-primary btn-outline evocontrol_equipment_function_button" id="Requested_op_mode_current__FORCED" >Forced</button>
+
+                        <button type="button" class="btn btn-primary btn-outline evocontrol_equipment_function_button" id="Requested_op_mode_current__OVERPRESSURE" >Overpressure</button>
+
+                        <button type="button" class="btn btn-primary btn-outline evocontrol_equipment_function_button" id="Requested_op_mode_current__FORCEDTIMER" >Forced time</button>
+
+                        <button type="button" class="btn btn-danger btn-outline evocontrol_equipment_function_button" id="Requested_op_mode_current__STOP" >Stop</button>
+                        <!--
+                        <button type="button" class="btn btn-primary">Övertryck</button>
+                        <button type="button" class="btn btn-primary">Forcerad timer</button>
+                        -->
+
+                        <button type="button" class="btn btn-primary btn-outline evocontrol_equipment_function_button" id="Various__Mode__Timer" >Timer</button>
+
+                    </div>
+
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+        
+
+        <br>
+
+        <ul class="nav nav-tabs">
+
+             
+            <li role="presentation" class="">
+                <a href="/evocloud/equipment/main/288/">Main</a></li>
+            
+
+             
+            <li role="presentation" class="active">
+                <a href="/evocloud/equipment/data_log/288/">Data log</a></li>
+            
+
+             
+            <li role="presentation" class="">
+                <a href="/evocloud/equipment/timers/288/">Timers</a></li>
+            
+
+             
+            <li role="presentation" class="">
+                <a href="/evocloud/equipment/alarms/288/">Alarms
+                    </a></li>
+            
+
+             
+            <li role="presentation" class="">
+                <a href="/evocloud/equipment/settings/288/">Settings</a></li>
+            
+
+             
+            <li role="presentation" class="">
+                <a href="/evocloud/equipment/adv_settings/288/">Advanced settings</a></li>
+            
+
+             
+            <li role="presentation" class="">
+                <a href="/evocloud/equipment/service/288/">Service</a></li>
+            
+
+             
+            <li role="presentation" class="">
+                <a href="/evocloud/equipment/information/288/">Equipment information
+                    </a></li>
+            
+
+             
+            <li role="presentation" class="">
+                <a href="/evocloud/equipment/support/288/">Support</a></li>
+            
+        </ul>
+
+        
+
+<script type="text/javascript">
+    /**
+
+       DC Update script for this page
+       ==============================
+
+    */
+    var SELECTOR_PREFIX = 'td_';
+
+    var valid_names = [
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+        '',
+        
+    ];
+
+    function data_log_dc_update_handler(set_field_name, value) {
+        if (valid_names.indexOf(set_field_name) >= 0) {
+            safe_name = escape_for_dom_select(set_field_name);
+
+            // Float format
+            value = Math.round(parseFloat(value)*10)/10;
+
+            $('#'+SELECTOR_PREFIX+safe_name).html(value);
+        }
+    }
+
+    $(document).ready(function () {
+        registerDCUpdateHandler(data_log_dc_update_handler);
+    });
+
+    // For keeping the translations of the field names for the graph
+    let translations = {};
+    function add_translation(name, tr) {
+        translations[name.replaceAll('.', '_')] = tr;
+    }
+
+</script>
+
+<style>
+    .td_tool_column {
+        max-width: 30px;
+    }
+</style>
+<br>
+
+    
+    
+
+    
+
+
+
+<style type="text/css">
+    @import url(https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.0/themes/redmond/jquery-ui.css);
+</style>
+
+<style type="text/css">
+    #graph_tools {
+        margin-bottom: 5px;
+    }
+    #highgraph {
+        width: 100%;
+        height: 400px;
+    }
+    #graph_and_selector {
+    }
+    #datepicker {
+        font-size: 12px;
+    }
+    .timespan_button {
+        font-size: 12px;
+    }
+    .selected_time_marker {
+        font-weight: bolder;
+        font-size: 12px;
+    }
+</style>
+
+<script type="application/javascript" src="/_static/js/utils.js"></script>
+<script type="application/javascript" src="/_static/js/highcharts4/highcharts-4.2.7.js"></script>
+
+<script type="application/javascript">
+
+    // Timer is global
+    let timeout = null;
+    let multiDataGrapher = function() {
+
+        let that=this;
+        let chart;
+
+        let MAX_MINUTES = 1440*91;
+
+        let last_date; // is a string in correct format that came from server!
+        let datepicker_date;
+
+        // Default values
+        let timedelta_minutes="360";
+
+        let MAIN_COLOR = '#00a6d7';
+
+        let axis_ids = [];
+
+        let field_names = [];
+
+        let base_colors = ['#4572A7', '#AA4643', '#89A54E', '#80699B', '#3D96AE', '#DB843D', '#92A8CD', '#A47D7C', '#B5CA92'];
+        let next_legend_index = 100;
+
+        // For preserving color and order of legend/axis
+        let color_map = {};
+        let legend_index_map = {};
+
+        that.createChart = function() {
+            chart = new Highcharts.Chart({
+                chart: {
+                    type: 'spline',
+                    renderTo: 'highgraph',
+                    zoomType: 'x',
+                    /*
+                    resetZoomButton: {
+                        theme: {
+                            display: 'none'
+                        }
+                    },
+                    */
+                    events: {
+                        load: function() {
+                            last_date = ""; //getUTCDateTimeAsISO8601(new Date());
+                        },
+                        addSeries: function(series) {
+                            this.options.series.push(series.options);
+                        }
+                    },
+                    style: {
+                        fontFamily: '"Arial Rounded MT Bold", Arial, Helvetica, sans-serif;', // default font
+                        fontSize: '12px',
+                        color: MAIN_COLOR
+                    }
+                },
+                credits: {
+                    enabled: false
+                },
+                title: {
+                    text: null, /*'Measurements', */
+                    style: {
+                        color: MAIN_COLOR
+                    }
+                },
+                xAxis: {
+                    type: 'datetime',
+                    title: {
+                        text: 'Tid',
+                        style: {
+                            color: MAIN_COLOR
+                        }
+                    },
+                    gridLineWidth: 1,
+                    tickPixelInterval: 100
+                },
+                yAxis: {
+                    title: false
+                },
+                tooltip: {
+                    formatter: function() {
+                        return '<b>'+ this.series.name +'</b><br/>'+
+                                Highcharts.dateFormat('%Y-%m-%d %H:%M:%S', this.x) +'<br/>'+
+                                Highcharts.numberFormat(this.y, 2);
+                    }
+                },
+                legend: {
+                    enabled: true
+                },
+                exporting: {
+                    enabled: true
+                },
+                series: []
+            });
+        };
+
+        that.addSeriesFromFieldName = function (field_name) {
+            // Don't add already existing
+            if (field_names.includes(field_name)) {
+                return;
+            }
+
+            that.addDataToHighCharts(field_name);
+        }
+
+        that.zoomOut = function() {
+            chart.zoomOut();
+        };
+
+        that.reBuildGraph = function () {
+
+            // Keep names of what to redraw after clearing all
+            let reload_field_names = Array.from(field_names);
+
+            that.clearSeries();
+
+            for (let i = 0; i < reload_field_names.length; i++) {
+                that.addDataToHighCharts(reload_field_names[i]);
+            }
+        }
+
+        that.clearSeries = function() {
+            for(var i = chart.series.length - 1; i >= 0; i--) {
+                chart.series[i].remove(false);
+            }
+            field_names = [];
+        }
+
+        that.onRefreshButtonClick = function(the_button) {
+            console.log("------ onRefreshButtonClick() -------")
+            $("#datepicker").removeClass("selected_time_marker");
+            $(".timespan_button").removeClass("selected_time_marker");
+            $(the_button).addClass("selected_time_marker");
+
+            timedelta_minutes = the_button.value;
+            last_date = "";
+            that.reBuildGraph();
+        };
+
+
+        that.onDatePickerSelect = function(dateText, inst) {
+            $(".timespan_button").removeClass("selected_time_marker");
+            $('#datepicker').addClass("selected_time_marker");
+            // make new initial and stop auto-load
+            datepicker_date = dateText;
+
+            let date_obj = $('#datepicker').datepicker( "getDate" );
+
+            last_date = getUTCDateTimeAsISO8601(date_obj, 'T');
+            timedelta_minutes = "1440";
+            that.reBuildGraph();
+        };
+
+        that.addDataToHighCharts = function(field_name) {
+
+            //from_date = getDateTimeAsISO8601(last_date);
+            let urlBase = "/evocloud/api/2016-06/equipment/measurements/288/__FIELD_NAME__/";
+
+            let timeseries_url = urlBase.replace("__FIELD_NAME__", field_name);
+
+            let queryDict = {from : last_date, timedelta_minutes : timedelta_minutes};
+
+            document.getElementById("data_load_warning").innerHTML = "";
+
+            field_names.unshift(field_name);
+
+            // Check out a color for this series name
+            if (color_map[field_name] === undefined) {
+                color_map[field_name] = base_colors.shift();
+            }
+            if (legend_index_map[field_name] === undefined) {
+                legend_index_map[field_name] = next_legend_index;
+                next_legend_index--;
+            }
+
+            $.get(timeseries_url, queryDict, callBackForAddDataToHighCharts);
+
+        }
+
+        function parseDate(s) {
+            let a = s.split(/[^0-9]/);
+            return new Date (Date.UTC(a[0],a[1]-1,a[2],a[3],a[4],a[5] ));
+        }
+
+        function getAxis(name, color) {
+            let axis_id = 'yaxis-' + name;
+
+            if (!axis_ids.includes(axis_id)) {
+
+                chart.addAxis({
+                    id: axis_id,
+                    title: {
+                        text: translations[name],
+                        style: {
+                            color: color,
+                        }
+                    }
+                }, false);
+
+                axis_ids.push(axis_id);
+            }
+            return axis_id;
+
+        }
+
+        function callBackForAddDataToHighCharts(result, textStatus, XMLHttpRequest) {
+            let data = result.data;
+            let meta = result.meta;
+
+            // hide_spinner();
+
+            let d = 0;
+            let value_adjustment = 0;
+            let scale_factor = 1;
+
+            let dataArr = [];
+            let x;
+            let y;
+            let ts_ofs;
+            let localTime;
+
+            $('#chart_holder').show()
+
+            if (data.length === 0) {
+                alert("Hittade inget data");
+                return;
+            } else {
+                console.log("Plotting " + meta.name);
+            }
+
+            while (d !== data.length) {
+                // NOTE: Date parsing invalid in Safari (and more probably!)
+                x = parseDate(data[d].t);
+                y = scale_factor * (data[d].v + value_adjustment);
+                ts_ofs = x.getTimezoneOffset();
+                localTime = x.getTime() - (ts_ofs * 60000);
+                dataArr.push([localTime, y]);
+                d++;
+            }
+
+            let ccol = color_map[meta.name];
+            let legend_index = legend_index_map[meta.name];
+
+            let ser = {
+                id: meta.name,
+                legendIndex: legend_index,
+                data: dataArr,
+                yAxis: getAxis(meta.name, ccol),
+                color: ccol,
+                name: translations[meta.name],
+            }
+            chart.addSeries(ser);
+
+            // chart.series[].setData(dataArr, true);
+
+            chart.redraw();
+
+            chart.reflow();
+        }
+    }
+
+    let multiDataGraph = null;
+
+    // Add graph (and lazily create+show chart)
+    function add_to_chart(field_name) {
+
+        // API uses underscore
+        field_name = field_name.replaceAll('.', '_')
+
+        console.log("Adding field " + field_name);
+
+        if(!multiDataGraph) {
+            multiDataGraph = new multiDataGrapher();
+            multiDataGraph.createChart();
+
+            Highcharts.setOptions({
+                global: {
+                    useUTC: true
+                }
+            });
+
+            $("#datepicker").datepicker({
+                dateFormat: "yy-mm-dd",
+                defaultDate: "+0",
+                maxDate: "+0d",
+                onSelect: multiDataGraph.onDatePickerSelect
+            });
+
+            $("#datepicker").datepicker('setDate', new Date());
+        }
+        multiDataGraph.addSeriesFromFieldName(field_name);
+    }
+
+</script>
+
+<div id="chart_holder" style="display: none">
+    <div class="row">
+        <div class="col-sm-6">
+            <p>Välj för att se historiskt data fram tills nu: </p>
+            <div class="btn-group" role="group" aria-label="Time selector buttons">
+                <button class="btn btn-sm btn-default timespan_button selected_time_marker" value="360" onclick="multiDataGraph.onRefreshButtonClick(this)"> 6 timmar</button>
+                <button class="btn btn-sm btn-default timespan_button" value="1440" onclick="multiDataGraph.onRefreshButtonClick(this)"> 1 Dygn</button>
+                <button class="btn btn-sm btn-default timespan_button" value="4320" onclick="multiDataGraph.onRefreshButtonClick(this)"> 3 Dygn</button>
+                <button class="btn btn-sm btn-default timespan_button" value="10080" onclick="multiDataGraph.onRefreshButtonClick(this)"> 7 Dygn</button>
+                <!--button class="btn btn-sm btn-default timespan_button" value="43200" onclick="multiDataGraph.onRefreshButtonClick(this)"> 30 Dygn</button-->
+                <!--button class="btn btn-sm btn-default timespan_button" value="129600" onclick="multiDataGraph.onRefreshButtonClick(this)"> 90 Dygn</button-->
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <p>Välj ett datum för att se äldre data: <input id="datepicker" class="form-control" type="text"></p>
+            <nobr id="data_load_warning" class="warning"></nobr>
+        </div>
+        <div class="col-sm-3">
+        </div>
+    </div>
+    <br>
+    <div id="highgraph"></div>
+    <br>
+</div>
+<!--
+<div class="pull-right">
+    <p>Ovan data som: <a id="json_link" target="_blank" href="">JSON service</a> eller som <a id="csv_link" href="">CSV-fil</a><br>
+    </p>
+</div>
+-->
+
+
+    
+
+    <table class="table table-striped">
+
+        <tr>
+            <th class="td_checkbox">Show in graph</th>
+            <th>Property ID</th>
+            <th>Name</th>
+            <th>Value</th>
+        </tr>
+
+        
+        
+        <tr class="">
+            
+
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.op_mode.current')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1100
+            </td>
+            <td>
+                
+                
+                    Operating Mode
+                    <script>
+                    add_translation("Measure.op_mode.current", "Operating Mode");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.op_mode.current" title="{u&#39;enum_elements&#39;: [u&#39;OFF&#39;, u&#39;STOP&#39;, u&#39;ECONOMY&#39;, u&#39;COMFORT&#39;, u&#39;FORCED&#39;, u&#39;OVERPRESSURE&#39;, u&#39;FORCEDTIMER&#39;, u&#39;EXTERNAL_FIRE&#39;, u&#39;EXTERNAL_STOP&#39;, u&#39;EXTERNAL_ECONOMY&#39;, u&#39;EXTERNAL_COMFORT&#39;, u&#39;EXTERNAL_FORCED&#39;, u&#39;EXTERNAL_1&#39;, u&#39;EXTERNAL_2&#39;, u&#39;TIMER_OFF&#39;, u&#39;TIMER_ECONOMY&#39;, u&#39;TIMER_COMFORT&#39;, u&#39;TIMER_FORCED&#39;, u&#39;TIMER_EXTERNAL_1&#39;, u&#39;TIMER_EXTERNAL_2&#39;, u&#39;TIMER_ECONOMY_AIRQ&#39;, u&#39;TIMER_COMFORT_AIRQ&#39;, u&#39;TIMER_FORCED_AIRQ&#39;], u&#39;kind&#39;: u&#39;e&#39;, u&#39;name&#39;: u&#39;Measure.op_mode.current&#39;, &#39;enum_value&#39;: u&#39;STOP&#39;, u&#39;default&#39;: 1, &#39;value&#39;: 1, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: u&#39;Standby; Stopp; Spar; Komfort; Forcerad; \xd6vertryck; Forcerad Tid; Extern Brand; Extern Stopp; Extern Spar; Extern Komfort; Extern Forcerad; Extern 1; Extern 2; Tidur Av; Tidur Spar; Tidur Komfort; Tidur Forcerad; Tidur Extern 1; Tidur Extern 2; Tidur Spar AirQ; Tidur Komf. AirQ; Tidur Forc. AirQ&#39;, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: u&#39;OFF, STOP, ECONOMY, COMFORT, FORCED, OVERPRESSURE, FORCEDTIMER, EXTERNAL_FIRE, EXTERNAL_STOP, EXTERNAL_ECONOMY, EXTERNAL_COMFORT, EXTERNAL_FORCED, EXTERNAL_1, EXTERNAL_2, TIMER_OFF, TIMER_ECONOMY, TIMER_COMFORT, TIMER_FORCED, TIMER_EXTERNAL_1, TIMER_EXTERNAL_2, TIMER_ECONOMY_AIRQ, TIMER_COMFORT_AIRQ, TIMER_FORCED_AIRQ&#39;, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: None, u&#39;min&#39;: None, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: u&#39;Standby; Stop; Economy; Comfort; Forced; Overpressure Time; Forced Time; External Fire; External Stop; External Economy; External Comfort; External Forced; External 1; External 2; Timer Off; Timer Economy; Timer Comfort; Timer Forced; Timer External 1; Timer External 2; Timer Economy AirQ; Timer Comfort AirQ; Timer Forced AirQ&#39;, u&#39;propertyid&#39;: 1100, u&#39;description&#39;: None, u&#39;max&#39;: None, u&#39;propertyname&#39;: u&#39;Measure.op_mode.current&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Driftl\xe4ge&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Operating Mode&#39;, u&#39;datatype&#39;: u&#39;enum&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: u&#39;STOP&#39;, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 432, u&#39;description&#39;: u&#39;None&#39;}">Stop</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.op_mode.second')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1101
+            </td>
+            <td>
+                
+                
+                    Operating Mode Extra
+                    <script>
+                    add_translation("Measure.op_mode.second", "Operating Mode Extra");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.op_mode.second" title="{u&#39;enum_elements&#39;: [u&#39;OFF&#39;, u&#39;DEFROST&#39;, u&#39;KEEP_VARM&#39;, u&#39;FREEZE_PROTECTION&#39;, u&#39;COOL_RECOVERY&#39;, u&#39;FREE_COOL&#39;, u&#39;EMERGENCY_RUN&#39;, u&#39;HUMIDITY_REDUCTION&#39;, u&#39;WINTER_MODE&#39;, u&#39;DE_ICEING&#39;, u&#39;VVX_CHECK&#39;, u&#39;STARTUP&#39;, u&#39;PRESENCE&#39;], u&#39;kind&#39;: u&#39;e&#39;, u&#39;name&#39;: u&#39;Measure.op_mode.second&#39;, &#39;enum_value&#39;: u&#39;OFF&#39;, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: u&#39;Av; Avfrostning; Varmh\xe5llning; Frysskydd; Kyl\xe5tervinning; Frikyla; ReservDrift; Fuktreducering; Vinterdrift; Avisning; Rotortest; Uppstart; N\xe4rvaro&#39;, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: u&#39;OFF, DEFROST, KEEP_VARM, FREEZE_PROTECTION, COOL_RECOVERY, FREE_COOL, EMERGENCY_RUN, HUMIDITY_REDUCTION, WINTER_MODE, DE_ICEING, VVX_CHECK, STARTUP, PRESENCE&#39;, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: None, u&#39;min&#39;: None, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: u&#39;Off; Defrost; Keep Varm; Freeze Protection; Cool Recovery; Free Cooling; ReserveRun; Moisture reduction; Winter Mode; De-icing; VVX Check; Startup; Presence&#39;, u&#39;propertyid&#39;: 1101, u&#39;description&#39;: None, u&#39;max&#39;: None, u&#39;propertyname&#39;: u&#39;Measure.op_mode.second&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Driftl\xe4ge Extra&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Operating Mode Extra&#39;, u&#39;datatype&#39;: u&#39;enum&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: u&#39;OFF&#39;, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 433, u&#39;description&#39;: u&#39;None&#39;}">Off</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.temp.tl')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1110
+            </td>
+            <td>
+                
+                
+                    Supply air temperature
+                    <script>
+                    add_translation("Measure.temp.tl", "Supply air temperature");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.temp.tl" title="{u&#39;kind&#39;: u&#39;f&#39;, u&#39;name&#39;: u&#39;Measure.temp.tl&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 70.0, u&#39;min&#39;: -50.0}, u&#39;default&#39;: 0.0, &#39;value&#39;: 21.77715301513672, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;float&#39;, u&#39;unit&#39;: u&#39;\xb0C&#39;, u&#39;min&#39;: -50.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1110, u&#39;description&#39;: u&#39;Tilluftstemperatur \xb0C&#39;, u&#39;max&#39;: 70.0, u&#39;propertyname&#39;: u&#39;Measure.temp.tl&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Tilluftstemperatur&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Supply air temperature&#39;, u&#39;datatype&#39;: u&#39;float&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 436, u&#39;description&#39;: u&#39;Tilluftstemperatur \xb0C&#39;}">21.8 °C</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.temp.fl')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1111
+            </td>
+            <td>
+                
+                
+                    Exhaust air temperature
+                    <script>
+                    add_translation("Measure.temp.fl", "Exhaust air temperature");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.temp.fl" title="{u&#39;kind&#39;: u&#39;f&#39;, u&#39;name&#39;: u&#39;Measure.temp.fl&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 70.0, u&#39;min&#39;: -50.0}, u&#39;default&#39;: 0.0, &#39;value&#39;: 21.436473846435547, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;float&#39;, u&#39;unit&#39;: u&#39;\xb0C&#39;, u&#39;min&#39;: -50.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1111, u&#39;description&#39;: u&#39;Fr\xe5nluftstemperatur \xb0C&#39;, u&#39;max&#39;: 70.0, u&#39;propertyname&#39;: u&#39;Measure.temp.fl&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Fr\xe5nluftstemperatur&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Exhaust air temperature&#39;, u&#39;datatype&#39;: u&#39;float&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 437, u&#39;description&#39;: u&#39;Fr\xe5nluftstemperatur \xb0C&#39;}">21.4 °C</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.temp.ul')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1112
+            </td>
+            <td>
+                
+                
+                    Outside air temperature
+                    <script>
+                    add_translation("Measure.temp.ul", "Outside air temperature");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.temp.ul" title="{u&#39;kind&#39;: u&#39;f&#39;, u&#39;name&#39;: u&#39;Measure.temp.ul&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 70.0, u&#39;min&#39;: -50.0}, u&#39;default&#39;: 0.0, &#39;value&#39;: 21.84607696533203, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;float&#39;, u&#39;unit&#39;: u&#39;\xb0C&#39;, u&#39;min&#39;: -50.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1112, u&#39;description&#39;: u&#39;Uteluftstemperatur \xb0C&#39;, u&#39;max&#39;: 70.0, u&#39;propertyname&#39;: u&#39;Measure.temp.ul&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Uteluftstemperatur&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Outside air temperature&#39;, u&#39;datatype&#39;: u&#39;float&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 438, u&#39;description&#39;: u&#39;Uteluftstemperatur \xb0C&#39;}">21.8 °C</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.temp.rt_water')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1113
+            </td>
+            <td>
+                
+                
+                    Return Water temperature
+                    <script>
+                    add_translation("Measure.temp.rt_water", "Return Water temperature");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.temp.rt_water" title="{u&#39;kind&#39;: u&#39;f&#39;, u&#39;name&#39;: u&#39;Measure.temp.rt_water&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 70.0, u&#39;min&#39;: -50.0}, u&#39;default&#39;: 0.0, &#39;value&#39;: -40.0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;float&#39;, u&#39;unit&#39;: u&#39;\xb0C&#39;, u&#39;min&#39;: -50.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1113, u&#39;description&#39;: u&#39;Returtemperatur Vatten \xb0C&#39;, u&#39;max&#39;: 70.0, u&#39;propertyname&#39;: u&#39;Measure.temp.rt_water&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Returtemperatur Vatten&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Return Water temperature&#39;, u&#39;datatype&#39;: u&#39;float&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 439, u&#39;description&#39;: u&#39;Returtemperatur Vatten \xb0C&#39;}">-40 °C</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.Sensor_rh.rh')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1120
+            </td>
+            <td>
+                
+                
+                    Humidity sensor Moisture
+                    <script>
+                    add_translation("Measure.Sensor_rh.rh", "Humidity sensor Moisture");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.Sensor_rh.rh" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.Sensor_rh.rh&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 100, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1120, u&#39;description&#39;: u&#39;Fukthalt %&#39;, u&#39;max&#39;: 100.0, u&#39;propertyname&#39;: u&#39;Measure.Sensor_rh.rh&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Fuktgivare Fukthalt&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Humidity sensor Moisture&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 441, u&#39;description&#39;: u&#39;Fukthalt %&#39;}">0 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.Sensor_rh.temp')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1121
+            </td>
+            <td>
+                
+                
+                    Humidity sensor Temperature
+                    <script>
+                    add_translation("Measure.Sensor_rh.temp", "Humidity sensor Temperature");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.Sensor_rh.temp" title="{u&#39;kind&#39;: u&#39;f&#39;, u&#39;name&#39;: u&#39;Measure.Sensor_rh.temp&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 150.0, u&#39;min&#39;: -50.0}, u&#39;default&#39;: 0.0, &#39;value&#39;: 0.0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;float&#39;, u&#39;unit&#39;: u&#39;\xb0C&#39;, u&#39;min&#39;: -50.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1121, u&#39;description&#39;: u&#39;Fukt temperatur \xb0C&#39;, u&#39;max&#39;: 150.0, u&#39;propertyname&#39;: u&#39;Measure.Sensor_rh.temp&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Fuktgivare Temperatur &#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Humidity sensor Temperature&#39;, u&#39;datatype&#39;: u&#39;float&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 442, u&#39;description&#39;: u&#39;Fukt temperatur \xb0C&#39;}">0 °C</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.air_ppm')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1130
+            </td>
+            <td>
+                
+                
+                    Air Quality
+                    <script>
+                    add_translation("Measure.air_ppm", "Air Quality");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.air_ppm" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.air_ppm&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 2000, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;ppm&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1130, u&#39;description&#39;: u&#39;Luftkvalite PPM&#39;, u&#39;max&#39;: 2000.0, u&#39;propertyname&#39;: u&#39;Measure.air_ppm&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Luftkvalite&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Air Quality&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 453, u&#39;description&#39;: u&#39;Luftkvalite PPM&#39;}">0 ppm</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.vvx_taco')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1140
+            </td>
+            <td>
+                
+                
+                    Rotor Speed
+                    <script>
+                    add_translation("Measure.vvx_taco", "Rotor Speed");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.vvx_taco" title="{u&#39;kind&#39;: u&#39;f&#39;, u&#39;name&#39;: u&#39;Measure.vvx_taco&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 100.0, u&#39;min&#39;: 0.0}, u&#39;default&#39;: 0.0, &#39;value&#39;: 0.0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;float&#39;, u&#39;unit&#39;: u&#39;rpm&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1140, u&#39;description&#39;: u&#39;Rotor Taco&#39;, u&#39;max&#39;: 100.0, u&#39;propertyname&#39;: u&#39;Measure.vvx_taco&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Rotor Varvtal&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Rotor Speed&#39;, u&#39;datatype&#39;: u&#39;float&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 454, u&#39;description&#39;: u&#39;Rotor Taco&#39;}">0 rpm</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.vvx_efficiency')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1142
+            </td>
+            <td>
+                
+                
+                    Rotor Efficiency
+                    <script>
+                    add_translation("Measure.vvx_efficiency", "Rotor Efficiency");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.vvx_efficiency" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.vvx_efficiency&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 100, u&#39;min&#39;: -1}, u&#39;default&#39;: -1, &#39;value&#39;: 94, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: -1.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1142, u&#39;description&#39;: u&#39;Verkningsgrad&#39;, u&#39;max&#39;: 100.0, u&#39;propertyname&#39;: u&#39;Measure.vvx_efficiency&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Rotor Verkningsgrad&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Rotor Efficiency&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: -1.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 455, u&#39;description&#39;: u&#39;Verkningsgrad&#39;}">94 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.fan.tl_perc')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1150
+            </td>
+            <td>
+                
+                
+                    Supply air fan control signal
+                    <script>
+                    add_translation("Measure.fan.tl_perc", "Supply air fan control signal");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.fan.tl_perc" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.fan.tl_perc&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 100, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1150, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Tilluft %&#39;, u&#39;max&#39;: 100.0, u&#39;propertyname&#39;: u&#39;Measure.fan.tl_perc&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Tilluft Fl\xe4ktstyrsignal&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Supply air fan control signal&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 457, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Tilluft %&#39;}">0 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.fan.tl_taco')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1151
+            </td>
+            <td>
+                
+                
+                    Supply air fan speed
+                    <script>
+                    add_translation("Measure.fan.tl_taco", "Supply air fan speed");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.fan.tl_taco" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.fan.tl_taco&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 20000, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;rpm&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1151, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Tilluft Taco&#39;, u&#39;max&#39;: 20000.0, u&#39;propertyname&#39;: u&#39;Measure.fan.tl_taco&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Tilluft Fl\xe4ktvarvtal&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Supply air fan speed&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 458, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Tilluft Taco&#39;}">0 rpm</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.fan.tl_pres')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1152
+            </td>
+            <td>
+                
+                
+                    Supply air Press
+                    <script>
+                    add_translation("Measure.fan.tl_pres", "Supply air Press");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.fan.tl_pres" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.fan.tl_pres&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 5000, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;Pa&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1152, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Tilluft Pa&#39;, u&#39;max&#39;: 5000.0, u&#39;propertyname&#39;: u&#39;Measure.fan.tl_pres&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Tilluft Tryck&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Supply air Press&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 459, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Tilluft Pa&#39;}">0 Pa</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.fan.tl_flow')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1153
+            </td>
+            <td>
+                
+                
+                    Supply airflow
+                    <script>
+                    add_translation("Measure.fan.tl_flow", "Supply airflow");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.fan.tl_flow" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.fan.tl_flow&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 30000, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;l/s&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1153, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Tilluft l/s&#39;, u&#39;max&#39;: 30000.0, u&#39;propertyname&#39;: u&#39;Measure.fan.tl_flow&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Tilluft Luftfl\xf6de&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Supply airflow&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 460, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Tilluft l/s&#39;}">0 l/s</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.fan.fl_perc')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1160
+            </td>
+            <td>
+                
+                
+                    Exhaust air fan control signal
+                    <script>
+                    add_translation("Measure.fan.fl_perc", "Exhaust air fan control signal");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.fan.fl_perc" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.fan.fl_perc&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 100, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1160, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Fr\xe5nluft  %&#39;, u&#39;max&#39;: 100.0, u&#39;propertyname&#39;: u&#39;Measure.fan.fl_perc&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Fr\xe5nluft Fl\xe4ktstyrsignal&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Exhaust air fan control signal&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 461, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Fr\xe5nluft  %&#39;}">0 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.fan.fl_taco')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1161
+            </td>
+            <td>
+                
+                
+                    Exhaust air fan speed
+                    <script>
+                    add_translation("Measure.fan.fl_taco", "Exhaust air fan speed");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.fan.fl_taco" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.fan.fl_taco&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 20000, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;rpm&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1161, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Fr\xe5nluftTaco&#39;, u&#39;max&#39;: 20000.0, u&#39;propertyname&#39;: u&#39;Measure.fan.fl_taco&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Fr\xe5nluft Fl\xe4ktvarvtal&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Exhaust air fan speed&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 462, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Fr\xe5nluftTaco&#39;}">0 rpm</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.fan.fl_pres')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1162
+            </td>
+            <td>
+                
+                
+                    Exhaust air Press
+                    <script>
+                    add_translation("Measure.fan.fl_pres", "Exhaust air Press");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.fan.fl_pres" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.fan.fl_pres&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 5000, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;Pa&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1162, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Fr\xe5nluft  Pa&#39;, u&#39;max&#39;: 5000.0, u&#39;propertyname&#39;: u&#39;Measure.fan.fl_pres&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Fr\xe5nluft Tryck&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Exhaust air Press&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 463, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Fr\xe5nluft  Pa&#39;}">0 Pa</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.fan.fl_flow')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1163
+            </td>
+            <td>
+                
+                
+                    Exhaust airflow
+                    <script>
+                    add_translation("Measure.fan.fl_flow", "Exhaust airflow");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.fan.fl_flow" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.fan.fl_flow&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 30000, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;l/s&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1163, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Fr\xe5nluft  l/s&#39;, u&#39;max&#39;: 30000.0, u&#39;propertyname&#39;: u&#39;Measure.fan.fl_flow&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Fr\xe5nluft Luftfl\xf6de&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Exhaust airflow&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 464, u&#39;description&#39;: u&#39;Fl\xe4ktkapacitet Fr\xe5nluft  l/s&#39;}">0 l/s</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.cs.vvx')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1170
+            </td>
+            <td>
+                
+                
+                    Control signal Heat recovery
+                    <script>
+                    add_translation("Measure.cs.vvx", "Control signal Heat recovery");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.cs.vvx" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.cs.vvx&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 100, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 6, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1170, u&#39;description&#39;: u&#39;Styrsignal V\xe4rme\xe5tervinning 0 \u2013 100%&#39;, u&#39;max&#39;: 100.0, u&#39;propertyname&#39;: u&#39;Measure.cs.vvx&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Styrsignal V\xe4rme\xe5tervinning&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Control signal Heat recovery&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 466, u&#39;description&#39;: u&#39;Styrsignal V\xe4rme\xe5tervinning 0 \u2013 100%&#39;}">6 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.cs.heat')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1171
+            </td>
+            <td>
+                
+                
+                    Control signal Heat
+                    <script>
+                    add_translation("Measure.cs.heat", "Control signal Heat");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.cs.heat" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.cs.heat&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 100, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1171, u&#39;description&#39;: u&#39;Styrsignal V\xe4rme 0 \u2013 100%&#39;, u&#39;max&#39;: 100.0, u&#39;propertyname&#39;: u&#39;Measure.cs.heat&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Styrsignal V\xe4rme&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Control signal Heat&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 467, u&#39;description&#39;: u&#39;Styrsignal V\xe4rme 0 \u2013 100%&#39;}">0 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.cs.cool')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1172
+            </td>
+            <td>
+                
+                
+                    Control signal Cool
+                    <script>
+                    add_translation("Measure.cs.cool", "Control signal Cool");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.cs.cool" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.cs.cool&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 100, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: 10000, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1172, u&#39;description&#39;: u&#39;Styrsignal Kyla 0 \u2013 100%&#39;, u&#39;max&#39;: 100.0, u&#39;propertyname&#39;: u&#39;Measure.cs.cool&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Styrsignal Kyla&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Control signal Cool&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 468, u&#39;description&#39;: u&#39;Styrsignal Kyla 0 \u2013 100%&#39;}">0 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.bat.one')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1180
+            </td>
+            <td>
+                
+                
+                    Electric battery
+                    <script>
+                    add_translation("Measure.bat.one", "Electric battery");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.bat.one" title="{u&#39;enum_elements&#39;: [u&#39;OFF&#39;, u&#39;ON&#39;], u&#39;kind&#39;: u&#39;e&#39;, u&#39;name&#39;: u&#39;Measure.bat.one&#39;, &#39;enum_value&#39;: u&#39;OFF&#39;, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: u&#39;Av; P\xe5&#39;, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: u&#39;OFF, ON&#39;, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: None, u&#39;min&#39;: None, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: u&#39;Off; On&#39;, u&#39;propertyid&#39;: 1180, u&#39;description&#39;: u&#39;Elbatteri&#39;, u&#39;max&#39;: None, u&#39;propertyname&#39;: u&#39;Measure.bat.one&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Elbatteri&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Electric battery&#39;, u&#39;datatype&#39;: u&#39;enum&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: u&#39;OFF&#39;, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 471, u&#39;description&#39;: u&#39;Elbatteri&#39;}">Off</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.bat.two')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1181
+            </td>
+            <td>
+                
+                
+                    Preheat
+                    <script>
+                    add_translation("Measure.bat.two", "Preheat");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.bat.two" title="{u&#39;enum_elements&#39;: [u&#39;OFF&#39;, u&#39;ON&#39;], u&#39;kind&#39;: u&#39;e&#39;, u&#39;name&#39;: u&#39;Measure.bat.two&#39;, &#39;enum_value&#39;: u&#39;OFF&#39;, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: u&#39;Av; P\xe5&#39;, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: u&#39;OFF, ON&#39;, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: None, u&#39;min&#39;: None, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: u&#39;Off; On&#39;, u&#39;propertyid&#39;: 1181, u&#39;description&#39;: u&#39;F\xf6rv\xe4rme&#39;, u&#39;max&#39;: None, u&#39;propertyname&#39;: u&#39;Measure.bat.two&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;F\xf6rv\xe4rme&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Preheat&#39;, u&#39;datatype&#39;: u&#39;enum&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: u&#39;OFF&#39;, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 472, u&#39;description&#39;: u&#39;F\xf6rv\xe4rme&#39;}">Off</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.pump.heat')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1182
+            </td>
+            <td>
+                
+                
+                    Circulation pump Heat
+                    <script>
+                    add_translation("Measure.pump.heat", "Circulation pump Heat");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.pump.heat" title="{u&#39;enum_elements&#39;: [u&#39;OFF&#39;, u&#39;ON&#39;], u&#39;kind&#39;: u&#39;e&#39;, u&#39;name&#39;: u&#39;Measure.pump.heat&#39;, &#39;enum_value&#39;: u&#39;OFF&#39;, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: u&#39;Av; P\xe5&#39;, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: u&#39;OFF, ON&#39;, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: None, u&#39;min&#39;: None, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: u&#39;Off; On&#39;, u&#39;propertyid&#39;: 1182, u&#39;description&#39;: u&#39;Cirkulationspump V\xe4rme&#39;, u&#39;max&#39;: None, u&#39;propertyname&#39;: u&#39;Measure.pump.heat&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Cirkulationspump V\xe4rme&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Circulation pump Heat&#39;, u&#39;datatype&#39;: u&#39;enum&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: u&#39;OFF&#39;, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 474, u&#39;description&#39;: u&#39;Cirkulationspump V\xe4rme&#39;}">Off</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                <button class="btn btn-default btn-md" onclick="addFieldTochart(this, 'Measure.pump.cool')">
+                    <i class="fa fa-line-chart"></i>
+                </button>
+                
+            </td>
+            <td>
+                1183
+            </td>
+            <td>
+                
+                
+                    Circulation pump Cool
+                    <script>
+                    add_translation("Measure.pump.cool", "Circulation pump Cool");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.pump.cool" title="{u&#39;enum_elements&#39;: [u&#39;OFF&#39;, u&#39;ON&#39;], u&#39;kind&#39;: u&#39;e&#39;, u&#39;name&#39;: u&#39;Measure.pump.cool&#39;, &#39;enum_value&#39;: u&#39;OFF&#39;, u&#39;default&#39;: 0, &#39;value&#39;: 0, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: u&#39;Av; P\xe5&#39;, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: u&#39;OFF, ON&#39;, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: u&#39;int&#39;, u&#39;unit&#39;: None, u&#39;min&#39;: None, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: u&#39;Off; On&#39;, u&#39;propertyid&#39;: 1183, u&#39;description&#39;: u&#39;Cirkulationspump Kyla&#39;, u&#39;max&#39;: None, u&#39;propertyname&#39;: u&#39;Measure.pump.cool&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Cirkulationspump Kyla&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Circulation pump Cool&#39;, u&#39;datatype&#39;: u&#39;enum&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: u&#39;OFF&#39;, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 475, u&#39;description&#39;: u&#39;Cirkulationspump Kyla&#39;}">Off</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                    <div style="height: 32px;"></div>
+                
+            </td>
+            <td>
+                1200
+            </td>
+            <td>
+                
+                
+                    Operation time
+                    <script>
+                    add_translation("Measure.rt.evo_hours", "Operation time");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.rt.evo_hours" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.rt.evo_hours&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 2147483647, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 24443, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: None, u&#39;unit&#39;: u&#39;h&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1200, u&#39;description&#39;: u&#39;Drifttid Aggregat Timmar&#39;, u&#39;max&#39;: 2147483647.0, u&#39;propertyname&#39;: u&#39;Measure.rt.evo_hours&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Drifttid Aggregat&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Operation time&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 481, u&#39;description&#39;: u&#39;Drifttid Aggregat Timmar&#39;}">24443 h</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                    <div style="height: 32px;"></div>
+                
+            </td>
+            <td>
+                1202
+            </td>
+            <td>
+                
+                
+                    Total Power Output Heat recovery
+                    <script>
+                    add_translation("Measure.rt.vvx_hours", "Total Power Output Heat recovery");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.rt.vvx_hours" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.rt.vvx_hours&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 2147483647, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 67, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: None, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1202, u&#39;description&#39;: u&#39;Summa Effuktuttag VVX&#39;, u&#39;max&#39;: 2147483647.0, u&#39;propertyname&#39;: u&#39;Measure.rt.vvx_hours&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Summa Effektuttag VVX&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Total Power Output Heat recovery&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 482, u&#39;description&#39;: u&#39;Summa Effuktuttag VVX&#39;}">67 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                    <div style="height: 32px;"></div>
+                
+            </td>
+            <td>
+                1204
+            </td>
+            <td>
+                
+                
+                    Total Power Output After heat
+                    <script>
+                    add_translation("Measure.rt.heat_hours", "Total Power Output After heat");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.rt.heat_hours" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.rt.heat_hours&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 2147483647, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 23, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: None, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1204, u&#39;description&#39;: u&#39;Summa Effuktuttag EVB&#39;, u&#39;max&#39;: 2147483647.0, u&#39;propertyname&#39;: u&#39;Measure.rt.heat_hours&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Summa Effektuttag Efterv\xe4rme&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Total Power Output After heat&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 483, u&#39;description&#39;: u&#39;Summa Effuktuttag EVB&#39;}">23 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                    <div style="height: 32px;"></div>
+                
+            </td>
+            <td>
+                1206
+            </td>
+            <td>
+                
+                
+                    Total Power Output Cooling
+                    <script>
+                    add_translation("Measure.rt.cold_hours", "Total Power Output Cooling");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.rt.cold_hours" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.rt.cold_hours&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 2147483647, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 21, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: None, u&#39;unit&#39;: u&#39;%&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1206, u&#39;description&#39;: u&#39;Summa Effuktuttag Kyla&#39;, u&#39;max&#39;: 2147483647.0, u&#39;propertyname&#39;: u&#39;Measure.rt.cold_hours&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Summa Effektuttag Kyla&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Total Power Output Cooling&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 484, u&#39;description&#39;: u&#39;Summa Effuktuttag Kyla&#39;}">21 %</td>
+            
+            
+        </tr>
+        
+        
+        
+        <tr class="">
+            
+
+            <td>
+                
+                    <div style="height: 32px;"></div>
+                
+            </td>
+            <td>
+                1208
+            </td>
+            <td>
+                
+                
+                    Operating time Int. Elec.Heater
+                    <script>
+                    add_translation("Measure.rt.evb_hours", "Operating time Int. Elec.Heater");
+                    </script>
+                
+            </td>
+
+            
+            <td id="td_Measure.rt.evb_hours" title="{u&#39;kind&#39;: u&#39;i&#39;, u&#39;name&#39;: u&#39;Measure.rt.evb_hours&#39;, u&#39;limits&#39;: {u&#39;max&#39;: 2147483647, u&#39;min&#39;: 0}, u&#39;default&#39;: 0, &#39;value&#39;: 2005, u&#39;meta_type&#39;: u&#39;FM_STATUS&#39;, u&#39;user_level&#39;: 0, &#39;__e__&#39;: {u&#39;tr_enumvalues_est&#39;: None, u&#39;metatype&#39;: u&#39;status&#39;, u&#39;tr_enumvalues_sv&#39;: None, u&#39;tr_enumvalues_no&#39;: None, u&#39;enumvalues&#39;: None, u&#39;ratelimit&#39;: None, u&#39;stringlength&#39;: None, u&#39;storetype&#39;: None, u&#39;unit&#39;: u&#39;h&#39;, u&#39;min&#39;: 0.0, u&#39;tr_name_de&#39;: None, u&#39;tr_name_da&#39;: None, u&#39;tr_enumvalues_en&#39;: None, u&#39;propertyid&#39;: 1208, u&#39;description&#39;: u&#39;Drifttid internt elbatteri&#39;, u&#39;max&#39;: 2147483647.0, u&#39;propertyname&#39;: u&#39;Measure.rt.evb_hours&#39;, u&#39;tr_name_no&#39;: None, u&#39;tr_name_sv&#39;: u&#39;Drifttid Int. Elbatteri&#39;, u&#39;userlevel&#39;: 0.0, u&#39;tr_name_est&#39;: None, u&#39;saveoffset&#39;: 0, u&#39;tr_name_en&#39;: u&#39;Operating time Int. Elec.Heater&#39;, u&#39;datatype&#39;: u&#39;int&#39;, u&#39;savearea&#39;: None, u&#39;default&#39;: 0.0, u&#39;tr_enumvalues_de&#39;: None, u&#39;savesize&#39;: 0, u&#39;tr_enumvalues_da&#39;: None}, u&#39;unique_id&#39;: 485, u&#39;description&#39;: u&#39;Drifttid internt elbatteri&#39;}">2005 h</td>
+            
+            
+        </tr>
+        
+        
+
+    </table>
+
+
+
+        
+    
+
+
+         </div>
+      </section>
+      <!-- Page footer-->
+      <footer>
+          <span>&copy; 2017 - <a href="http://www.acetec.se" target="_blank">Acetec</a>. Logged in as: Matthew Gream (matthew.gream@pobox.com)</span>
+      </footer>
+   </div>
+
+
+
+   
+   
+
+   <div id="corner_overlay" style="position: fixed; display: block; right: 20px; top: 100px; height: 30px; width: 200px; z-index: 10000000;"></div>
+
+
+   <!-- =============== VENDOR SCRIPTS ===============-->
+   <!-- BOOTSTRAP-->
+   <script src="/_static/angle/vendor/bootstrap/dist/js/bootstrap.js"></script>
+   <!-- STORAGE API-->
+   <script src="/_static/angle/vendor/jQuery-Storage-API/jquery.storageapi.js"></script>
+   <!-- PARSLEY-->
+   <!--script src="/_static/angle/vendor/parsleyjs/dist/parsley.min.js></script -->
+   <!-- JQUERY EASING-->
+   <script src="/_static/angle/vendor/jquery.easing/js/jquery.easing.js"></script>
+   <!-- ANIMO-->
+   <script src="/_static/angle/vendor/animo.js/animo.js"></script>
+   <!-- LOCALIZE-->
+   <script src="/_static/angle/vendor/jquery-localize-i18n/dist/jquery.localize.js"></script>
+   <!-- =============== PAGE VENDOR SCRIPTS ===============-->
+   <!-- =============== APP SCRIPTS ===============-->
+   <script src="/_static/evocontrol/angle/js/app.js"></script>
+
+   <script src="/_static/js/jquery.alterclass.js"></script>
+
+   <script src="/_static/js/gauge.min.js"></script>
+
+   <script type="application/javascript">
+       // For checking if string is in a list of strings, very useful at times.
+       String.prototype.inList=function(list){
+          return ( list.indexOf(this.toString()) != -1)
+       };
+   </script>
+
+   
+<!-- For the highcharts graph to load correctly. Needs to be placed after jquery was loaded -->
+<script type="application/javascript" src="/_static/js/jquery-ui.min.js"></script>
+
+<script type=text/javascript>
+
+    function addFieldTochart(button, field_name) {
+        button.disabled = true;
+
+        add_to_chart(field_name);
+    }
+</script>
+
+
+    <!-- Start of acetec Zendesk Widget script -->
+    <script id="ze-snippet" src=https://static.zdassets.com/ekr/snippet.js?key=11a34b91-5058-4a32-abbb-9381fce9ea7a> </script>
+    <!-- End of acetec Zendesk Widget script -->
+</body>
+
+</html>
