@@ -1,0 +1,4938 @@
+{
+  "source": "advanced.html",
+  "device": "EvoAir A100S G3 (Acetec)",
+  "mac": "80-1f-12-76-a8-d2",
+  "modbus": {
+    "transport": "tcp",
+    "port": 502,
+    "unit_id": 1,
+    "table": "holding",
+    "addressing": "0-based == property_id"
+  },
+  "count": 211,
+  "registers": [
+    {
+      "group": "Fan",
+      "property_id": 100,
+      "modbus_addr": 100,
+      "mbpoll_ref": 101,
+      "name": "Fan.Performance",
+      "label": "Location Supply air fan",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Down"
+        },
+        {
+          "value": "1",
+          "label": "Up"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 105,
+      "modbus_addr": 105,
+      "mbpoll_ref": 106,
+      "name": "Fan.LimitSpeed",
+      "label": "Limit Fan Control",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "30",
+      "max": "100",
+      "default": "100",
+      "value_snapshot": "100",
+      "enum": [],
+      "description": "Limit of max fan speed"
+    },
+    {
+      "group": "Fan",
+      "property_id": 106,
+      "modbus_addr": 106,
+      "mbpoll_ref": 107,
+      "name": "Fan.Ppr",
+      "label": "Pulses per revolution",
+      "unit": "ppr",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "1",
+      "max": "10",
+      "default": "1",
+      "value_snapshot": "1",
+      "enum": [],
+      "description": "Pulse per revolution"
+    },
+    {
+      "group": "Fan",
+      "property_id": 110,
+      "modbus_addr": 110,
+      "mbpoll_ref": 111,
+      "name": "Fan.FanSpeed.Spar.TL",
+      "label": "Fanspeed Supply air Economy",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "30",
+      "value_snapshot": "27",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 111,
+      "modbus_addr": 111,
+      "mbpoll_ref": 112,
+      "name": "Fan.FanSpeed.Spar.FL",
+      "label": "Fanspeed Exhaust air Economy",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "40",
+      "value_snapshot": "25",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 112,
+      "modbus_addr": 112,
+      "mbpoll_ref": 113,
+      "name": "Fan.FanSpeed.Komf.TL",
+      "label": "Fanspeed Supply air Comfort",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "45",
+      "value_snapshot": "51",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 113,
+      "modbus_addr": 113,
+      "mbpoll_ref": 114,
+      "name": "Fan.FanSpeed.Komf.FL",
+      "label": "Fanspeed Exhaust air Comfort",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "60",
+      "value_snapshot": "46",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 114,
+      "modbus_addr": 114,
+      "mbpoll_ref": 115,
+      "name": "Fan.FanSpeed.Forc.TL",
+      "label": "Fanspeed Supply air Forced",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "60",
+      "value_snapshot": "90",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 115,
+      "modbus_addr": 115,
+      "mbpoll_ref": 116,
+      "name": "Fan.FanSpeed.Forc.FL",
+      "label": "Fanspeed Exhaust air Forced",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "80",
+      "value_snapshot": "83",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 116,
+      "modbus_addr": 116,
+      "mbpoll_ref": 117,
+      "name": "Fan.FanSpeed.Ext1.TL",
+      "label": "Fanspeed Supply air External 1",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "45",
+      "value_snapshot": "45",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 117,
+      "modbus_addr": 117,
+      "mbpoll_ref": 118,
+      "name": "Fan.FanSpeed.Ext1.FL",
+      "label": "Fanspeed Exhaust air External 1",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "60",
+      "value_snapshot": "60",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 118,
+      "modbus_addr": 118,
+      "mbpoll_ref": 119,
+      "name": "Fan.FanSpeed.Ext2.TL",
+      "label": "Fanspeed Supply air External 2",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "45",
+      "value_snapshot": "45",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 119,
+      "modbus_addr": 119,
+      "mbpoll_ref": 120,
+      "name": "Fan.FanSpeed.Ext2.FL",
+      "label": "Fanspeed Exhaust air External 2",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "100",
+      "default": "60",
+      "value_snapshot": "60",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 130,
+      "modbus_addr": 130,
+      "mbpoll_ref": 131,
+      "name": "Fan.Pressure.Spar.TL",
+      "label": "Pressure Supply air Economy",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "20",
+      "value_snapshot": "20",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 131,
+      "modbus_addr": 131,
+      "mbpoll_ref": 132,
+      "name": "Fan.Pressure.Spar.FL",
+      "label": "Pressure Exhaust air Economy",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "30",
+      "value_snapshot": "30",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 132,
+      "modbus_addr": 132,
+      "mbpoll_ref": 133,
+      "name": "Fan.Pressure.Komf.TL",
+      "label": "Pressure Supply air Comfort",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "45",
+      "value_snapshot": "45",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 133,
+      "modbus_addr": 133,
+      "mbpoll_ref": 134,
+      "name": "Fan.Pressure.Komf.FL",
+      "label": "Pressure Exhaust air Comfort",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "80",
+      "value_snapshot": "80",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 134,
+      "modbus_addr": 134,
+      "mbpoll_ref": 135,
+      "name": "Fan.Pressure.Forc.TL",
+      "label": "Pressure Supply air Forced",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "80",
+      "value_snapshot": "80",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 135,
+      "modbus_addr": 135,
+      "mbpoll_ref": 136,
+      "name": "Fan.Pressure.Forc.FL",
+      "label": "Pressure Exhaust air Forced",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "150",
+      "value_snapshot": "150",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 136,
+      "modbus_addr": 136,
+      "mbpoll_ref": 137,
+      "name": "Fan.Pressure.Ext1.TL",
+      "label": "Pressure Supply air External 1",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "45",
+      "value_snapshot": "45",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 137,
+      "modbus_addr": 137,
+      "mbpoll_ref": 138,
+      "name": "Fan.Pressure.Ext1.FL",
+      "label": "Pressure Exhaust air External 1",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "80",
+      "value_snapshot": "80",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 138,
+      "modbus_addr": 138,
+      "mbpoll_ref": 139,
+      "name": "Fan.Pressure.Ext2.TL",
+      "label": "Pressure Supply air External 2",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "45",
+      "value_snapshot": "45",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 139,
+      "modbus_addr": 139,
+      "mbpoll_ref": 140,
+      "name": "Fan.Pressure.Ext2.FL",
+      "label": "Pressure Exhaust air External 2",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "2000",
+      "default": "80",
+      "value_snapshot": "80",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 150,
+      "modbus_addr": 150,
+      "mbpoll_ref": 151,
+      "name": "Fan.Airflow.Spar.TL",
+      "label": "Flow Supply air Economy",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "200",
+      "value_snapshot": "200",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 151,
+      "modbus_addr": 151,
+      "mbpoll_ref": 152,
+      "name": "Fan.Airflow.Spar.FL",
+      "label": "Flow Exhaust air Economy",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "300",
+      "value_snapshot": "300",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 152,
+      "modbus_addr": 152,
+      "mbpoll_ref": 153,
+      "name": "Fan.Airflow.Komf.TL",
+      "label": "Flow Supply air Comfort",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "450",
+      "value_snapshot": "450",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 153,
+      "modbus_addr": 153,
+      "mbpoll_ref": 154,
+      "name": "Fan.Airflow.Komf.FL",
+      "label": "Flow Exhaust air Comfort",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "800",
+      "value_snapshot": "800",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 154,
+      "modbus_addr": 154,
+      "mbpoll_ref": 155,
+      "name": "Fan.Airflow.Forc.TL",
+      "label": "Flow Supply air Forced",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "800",
+      "value_snapshot": "800",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 155,
+      "modbus_addr": 155,
+      "mbpoll_ref": 156,
+      "name": "Fan.Airflow.Forc.FL",
+      "label": "Flow Exhaust air Forced",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "1500",
+      "value_snapshot": "1500",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 156,
+      "modbus_addr": 156,
+      "mbpoll_ref": 157,
+      "name": "Fan.Airflow.Ext1.TL",
+      "label": "Flow Supply air External 1",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "500",
+      "value_snapshot": "500",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 157,
+      "modbus_addr": 157,
+      "mbpoll_ref": 158,
+      "name": "Fan.Airflow.Ext1.FL",
+      "label": "Flow Exhaust air External 1",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "1000",
+      "value_snapshot": "1000",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 158,
+      "modbus_addr": 158,
+      "mbpoll_ref": 159,
+      "name": "Fan.Airflow.Ext2.TL",
+      "label": "Flow Supply air External 2",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "500",
+      "value_snapshot": "500",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Fan",
+      "property_id": 159,
+      "modbus_addr": 159,
+      "mbpoll_ref": 160,
+      "name": "Fan.Airflow.Ext2.FL",
+      "label": "Flow Exhaust air External 2",
+      "unit": "l/s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "10000",
+      "default": "1000",
+      "value_snapshot": "1000",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 200,
+      "modbus_addr": 200,
+      "mbpoll_ref": 201,
+      "name": "Temperature.Control_Mode",
+      "label": "Control mode",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Supply"
+        },
+        {
+          "value": "1",
+          "label": "Exhaust"
+        },
+        {
+          "value": "2",
+          "label": "Auto"
+        },
+        {
+          "value": "3",
+          "label": "EFS"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 201,
+      "modbus_addr": 201,
+      "mbpoll_ref": 202,
+      "name": "Temperature.Control_Mode_Auto_TempChange",
+      "label": "Shift Temp control mode",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-10",
+      "max": "10",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 205,
+      "modbus_addr": 205,
+      "mbpoll_ref": 206,
+      "name": "Temperature.NZ_Cold",
+      "label": "Neutral Zone Cooling",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 10,
+      "min": "1",
+      "max": "10",
+      "default": "2",
+      "value_snapshot": "2",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 210,
+      "modbus_addr": 210,
+      "mbpoll_ref": 211,
+      "name": "Temperature.Temp.Spar",
+      "label": "Temperature Economy",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "40",
+      "default": "20",
+      "value_snapshot": "20",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 211,
+      "modbus_addr": 211,
+      "mbpoll_ref": 212,
+      "name": "Temperature.Temp.Komf",
+      "label": "Temperature Comfort",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "40",
+      "default": "20",
+      "value_snapshot": "21",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 212,
+      "modbus_addr": 212,
+      "mbpoll_ref": 213,
+      "name": "Temperature.Temp.Forc",
+      "label": "Temperature Forced",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "40",
+      "default": "20",
+      "value_snapshot": "21",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 213,
+      "modbus_addr": 213,
+      "mbpoll_ref": 214,
+      "name": "Temperature.Temp.Ext1",
+      "label": "Temperature External 1",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "40",
+      "default": "20",
+      "value_snapshot": "20",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 214,
+      "modbus_addr": 214,
+      "mbpoll_ref": 215,
+      "name": "Temperature.Temp.Ext2",
+      "label": "Temperature External 2",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "40",
+      "default": "20",
+      "value_snapshot": "20",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 220,
+      "modbus_addr": 220,
+      "mbpoll_ref": 221,
+      "name": "Temperature.Temp.FRT.Spar",
+      "label": "Temperature Economy FRT",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-5",
+      "max": "5",
+      "default": "-2",
+      "value_snapshot": "-2",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 221,
+      "modbus_addr": 221,
+      "mbpoll_ref": 222,
+      "name": "Temperature.Temp.FRT.Komf",
+      "label": "Temperature Comfort FRT",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-5",
+      "max": "5",
+      "default": "-2",
+      "value_snapshot": "-2",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 222,
+      "modbus_addr": 222,
+      "mbpoll_ref": 223,
+      "name": "Temperature.Temp.FRT.Forc",
+      "label": "Temperature Forced FRT",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-5",
+      "max": "5",
+      "default": "-2",
+      "value_snapshot": "-2",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 223,
+      "modbus_addr": 223,
+      "mbpoll_ref": 224,
+      "name": "Temperature.Temp.FRT.Ext1",
+      "label": "Temperature External 1 FRT",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-5",
+      "max": "5",
+      "default": "-2",
+      "value_snapshot": "-2",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 224,
+      "modbus_addr": 224,
+      "mbpoll_ref": 225,
+      "name": "Temperature.Temp.FRT.Ext2",
+      "label": "Temperature External 2 FRT",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-5",
+      "max": "5",
+      "default": "-2",
+      "value_snapshot": "-2",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 230,
+      "modbus_addr": 230,
+      "mbpoll_ref": 231,
+      "name": "Temperature.OutTempComp.m20",
+      "label": "Outdoor temperature comp. at -20°C",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-5",
+      "max": "5",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 231,
+      "modbus_addr": 231,
+      "mbpoll_ref": 232,
+      "name": "Temperature.OutTempComp.Zero",
+      "label": "Outdoor temperature comp. at 0°C",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-5",
+      "max": "5",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 232,
+      "modbus_addr": 232,
+      "mbpoll_ref": 233,
+      "name": "Temperature.OutTempComp.p40",
+      "label": "Outdoor temperature comp. at +40°C",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-10",
+      "max": "10",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 240,
+      "modbus_addr": 240,
+      "mbpoll_ref": 241,
+      "name": "Temperature.Heat.AfterHeat",
+      "label": "Afterheat",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "Ext. El"
+        },
+        {
+          "value": "2",
+          "label": "Int. El"
+        },
+        {
+          "value": "3",
+          "label": "Water"
+        },
+        {
+          "value": "4",
+          "label": "Mixed sign"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 241,
+      "modbus_addr": 241,
+      "mbpoll_ref": 242,
+      "name": "Temperature.Heat.AfterHeatEVB.EVB_Hyst",
+      "label": "Hysteresis EVB",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 10,
+      "min": "0.5",
+      "max": "2",
+      "default": "1",
+      "value_snapshot": "0.5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 245,
+      "modbus_addr": 245,
+      "mbpoll_ref": 246,
+      "name": "Temperature.Heat.AfterHeatWater.KeepWarm",
+      "label": "Keep varm water temperature",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "30",
+      "default": "20",
+      "value_snapshot": "20",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 246,
+      "modbus_addr": 246,
+      "mbpoll_ref": 247,
+      "name": "Temperature.Heat.AfterHeatWater.FrostAlarm",
+      "label": "Freezer Alarm Limit",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "5",
+      "max": "15",
+      "default": "7",
+      "value_snapshot": "7",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 248,
+      "modbus_addr": 248,
+      "mbpoll_ref": 249,
+      "name": "Temperature.Heat.CoolSignal",
+      "label": "Cooling Signal",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Coldsignal"
+    },
+    {
+      "group": "Temperature",
+      "property_id": 250,
+      "modbus_addr": 250,
+      "mbpoll_ref": 251,
+      "name": "Temperature.Heat.PreHeat_Cold",
+      "label": "Preheat / Cooling pump / EvoCool",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "Preheat"
+        },
+        {
+          "value": "2",
+          "label": "Cool pump"
+        },
+        {
+          "value": "3",
+          "label": "EvoCool"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 251,
+      "modbus_addr": 251,
+      "mbpoll_ref": 252,
+      "name": "Temperature.Heat.PreHeat_TempAct",
+      "label": "Outdoor Temp, Activation Preheat",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-25",
+      "max": "0",
+      "default": "-15",
+      "value_snapshot": "-15",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 260,
+      "modbus_addr": 260,
+      "mbpoll_ref": 261,
+      "name": "Temperature.Supply_Air.P_Band",
+      "label": "Supply air regulator P-band",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "300",
+      "default": "50",
+      "value_snapshot": "50",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 261,
+      "modbus_addr": 261,
+      "mbpoll_ref": 262,
+      "name": "Temperature.Supply_Air.I_Time",
+      "label": "Supply air regulator I-time",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "600",
+      "default": "100",
+      "value_snapshot": "100",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 262,
+      "modbus_addr": 262,
+      "mbpoll_ref": 263,
+      "name": "Temperature.Supply_Air.Min",
+      "label": "Min Limit Supply air temperature",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "25",
+      "default": "10",
+      "value_snapshot": "10",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 263,
+      "modbus_addr": 263,
+      "mbpoll_ref": 264,
+      "name": "Temperature.Supply_Air.Max",
+      "label": "Max Limit Supply air temperature",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "50",
+      "default": "40",
+      "value_snapshot": "40",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 264,
+      "modbus_addr": 264,
+      "mbpoll_ref": 265,
+      "name": "Temperature.Supply_Air.Alarm_Low",
+      "label": "Low Temperature Supply air",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-20",
+      "max": "15",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 266,
+      "modbus_addr": 266,
+      "mbpoll_ref": 267,
+      "name": "Temperature.Supply_Air.Alarm_AH_High",
+      "label": "High Temperature Afterheat",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "1",
+      "max": "10",
+      "default": "4",
+      "value_snapshot": "4",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 270,
+      "modbus_addr": 270,
+      "mbpoll_ref": 271,
+      "name": "Temperature.Exhaust_Air.P_Band",
+      "label": "Exhaust / Room regulator P-band",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "1",
+      "max": "300",
+      "default": "4",
+      "value_snapshot": "4",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 271,
+      "modbus_addr": 271,
+      "mbpoll_ref": 272,
+      "name": "Temperature.Exhaust_Air.I_Time",
+      "label": "Exhaust / Room regulator I-time",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "1800",
+      "default": "300",
+      "value_snapshot": "300",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 272,
+      "modbus_addr": 272,
+      "mbpoll_ref": 273,
+      "name": "Temperature.Exhaust_Air.Cascade_Factor",
+      "label": "Exhaust / Room cascade factor",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "2",
+      "max": "10",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Temperature",
+      "property_id": 273,
+      "modbus_addr": 273,
+      "mbpoll_ref": 274,
+      "name": "Temperature.Exhaust_Air.Alarm_Low",
+      "label": "Low temperature exhaust air",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-20",
+      "max": "15",
+      "default": "10",
+      "value_snapshot": "10",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 300,
+      "modbus_addr": 300,
+      "mbpoll_ref": 301,
+      "name": "Sensors.Humidity.Sensor",
+      "label": "Humidity sensor",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 301,
+      "modbus_addr": 301,
+      "mbpoll_ref": 302,
+      "name": "Sensors.Humidity.SetPoint",
+      "label": "Setpoint Humidity",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "90",
+      "default": "60",
+      "value_snapshot": "60",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 302,
+      "modbus_addr": 302,
+      "mbpoll_ref": 303,
+      "name": "Sensors.Humidity.Control.Cap_Inc",
+      "label": "Capacity increase Humidity control",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-20",
+      "max": "100",
+      "default": "30",
+      "value_snapshot": "30",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 303,
+      "modbus_addr": 303,
+      "mbpoll_ref": 304,
+      "name": "Sensors.Humidity.Control.Hyst",
+      "label": "Coupling diff Humidity control",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "3",
+      "max": "15",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 304,
+      "modbus_addr": 304,
+      "mbpoll_ref": 305,
+      "name": "Sensors.Humidity.Control.MaxBegr_VVX",
+      "label": "Control signal VVX, Humid control",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "100",
+      "default": "70",
+      "value_snapshot": "70",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 310,
+      "modbus_addr": 310,
+      "mbpoll_ref": 311,
+      "name": "Sensors.Pressure.Sensor.Supply",
+      "label": "Pressure sensor Supply air",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "Pressure"
+        },
+        {
+          "value": "2",
+          "label": "Flow"
+        },
+        {
+          "value": "3",
+          "label": "Slave"
+        },
+        {
+          "value": "4",
+          "label": "Values Pa"
+        },
+        {
+          "value": "5",
+          "label": "Values l/s"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 311,
+      "modbus_addr": 311,
+      "mbpoll_ref": 312,
+      "name": "Sensors.Pressure.Sensor.Exhaust",
+      "label": "Pressure sensor Exhaust air",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "Pressure"
+        },
+        {
+          "value": "2",
+          "label": "Flow"
+        },
+        {
+          "value": "3",
+          "label": "Slave"
+        },
+        {
+          "value": "4",
+          "label": "Values Pa"
+        },
+        {
+          "value": "5",
+          "label": "Values l/s"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 312,
+      "modbus_addr": 312,
+      "mbpoll_ref": 313,
+      "name": "Sensors.Pressure.Sensor.Range",
+      "label": "Pressure sensor range",
+      "unit": "Pa",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "100",
+      "max": "2500",
+      "default": "300",
+      "value_snapshot": "300",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 313,
+      "modbus_addr": 313,
+      "mbpoll_ref": 314,
+      "name": "Sensors.Pressure.Sensor.Diff",
+      "label": "Slave control Diff",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-50",
+      "max": "50",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 314,
+      "modbus_addr": 314,
+      "mbpoll_ref": 315,
+      "name": "Sensors.Pressure.Sensor.K_Factor",
+      "label": "K factor",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 10,
+      "min": "1",
+      "max": "1000",
+      "default": "40",
+      "value_snapshot": "40",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 315,
+      "modbus_addr": 315,
+      "mbpoll_ref": 316,
+      "name": "Sensors.Pressure.Regl.P_Band",
+      "label": "Pressure reg. P-Band / Setpoint",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 10,
+      "min": "2",
+      "max": "50",
+      "default": "10",
+      "value_snapshot": "10",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 316,
+      "modbus_addr": 316,
+      "mbpoll_ref": 317,
+      "name": "Sensors.Pressure.Regl.I_Time",
+      "label": "Pressure regulation I-Time",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "300",
+      "default": "30",
+      "value_snapshot": "30",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 317,
+      "modbus_addr": 317,
+      "mbpoll_ref": 318,
+      "name": "Sensors.Pressure.Alarm_Deviation",
+      "label": "Pressure Alarm limit deviation +-",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "5",
+      "max": "50",
+      "default": "20",
+      "value_snapshot": "20",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 330,
+      "modbus_addr": 330,
+      "mbpoll_ref": 331,
+      "name": "Sensors.AirQuality.Sensor",
+      "label": "Air quality sensors",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 331,
+      "modbus_addr": 331,
+      "mbpoll_ref": 332,
+      "name": "Sensors.AirQuality.SensorRange",
+      "label": "Air quality sensor range",
+      "unit": "ppm",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "2000",
+      "default": "2000",
+      "value_snapshot": "2000",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 332,
+      "modbus_addr": 332,
+      "mbpoll_ref": 333,
+      "name": "Sensors.AirQuality.SetPoint",
+      "label": "Air quality setpoint",
+      "unit": "ppm",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "2",
+      "max": "2000",
+      "default": "800",
+      "value_snapshot": "800",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Sensors",
+      "property_id": 333,
+      "modbus_addr": 333,
+      "mbpoll_ref": 334,
+      "name": "Sensors.AirQuality.Diff",
+      "label": "Air Quality control Diff",
+      "unit": "ppm",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "2",
+      "max": "400",
+      "default": "150",
+      "value_snapshot": "150",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 400,
+      "modbus_addr": 400,
+      "mbpoll_ref": 401,
+      "name": "Functions.ECO.Mode",
+      "label": "ECO Mode",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 401,
+      "modbus_addr": 401,
+      "mbpoll_ref": 402,
+      "name": "Functions.ECO.Temp",
+      "label": "ECO Temperature",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "40",
+      "default": "17",
+      "value_snapshot": "17",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 410,
+      "modbus_addr": 410,
+      "mbpoll_ref": 411,
+      "name": "Functions.VarmStart.Delay_Temp",
+      "label": "Warm start Temp",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-20",
+      "max": "20",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 411,
+      "modbus_addr": 411,
+      "mbpoll_ref": 412,
+      "name": "Functions.VarmStart.Delay_Time",
+      "label": "Warm start Time",
+      "unit": "m",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "5",
+      "default": "2",
+      "value_snapshot": "2",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 420,
+      "modbus_addr": 420,
+      "mbpoll_ref": 421,
+      "name": "Functions.Fire_Function",
+      "label": "Fire Function",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "1",
+      "max": "4",
+      "default": "1",
+      "value_snapshot": "1",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 430,
+      "modbus_addr": 430,
+      "mbpoll_ref": 431,
+      "name": "Functions.Cooling.Boost",
+      "label": "Cooling Boost",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 431,
+      "modbus_addr": 431,
+      "mbpoll_ref": 432,
+      "name": "Functions.Cooling.Boost_Inc",
+      "label": "Cooling Boost Inc",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "100",
+      "default": "30",
+      "value_snapshot": "30",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 435,
+      "modbus_addr": 435,
+      "mbpoll_ref": 436,
+      "name": "Functions.Cooling.Recovery",
+      "label": "Cooling Recovery",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 436,
+      "modbus_addr": 436,
+      "mbpoll_ref": 437,
+      "name": "Functions.Cooling.RecDiffTemp",
+      "label": "Cooling Recovery Diff temp",
+      "unit": "°K",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "1",
+      "max": "5",
+      "default": "2",
+      "value_snapshot": "2",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 440,
+      "modbus_addr": 440,
+      "mbpoll_ref": 441,
+      "name": "Functions.FreeCooling.OutdoorAir",
+      "label": "Free Cooling",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 441,
+      "modbus_addr": 441,
+      "mbpoll_ref": 442,
+      "name": "Functions.FreeCooling.OutdoorTemp",
+      "label": "Free Cooling at outdoor air temp",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "25",
+      "default": "10",
+      "value_snapshot": "10",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 442,
+      "modbus_addr": 442,
+      "mbpoll_ref": 443,
+      "name": "Functions.FreeCooling.ExhaustTemp",
+      "label": "Free Cooling at exhaust air temp",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "15",
+      "max": "30",
+      "default": "25",
+      "value_snapshot": "25",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 450,
+      "modbus_addr": 450,
+      "mbpoll_ref": 451,
+      "name": "Functions.Defrosting.Mode",
+      "label": "Defrosting",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 451,
+      "modbus_addr": 451,
+      "mbpoll_ref": 452,
+      "name": "Functions.Defrosting.OutTemp",
+      "label": "Defrosting starts at Outdoor temp",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-30",
+      "max": "0",
+      "default": "-10",
+      "value_snapshot": "-10",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 452,
+      "modbus_addr": 452,
+      "mbpoll_ref": 453,
+      "name": "Functions.Defrosting.Time",
+      "label": "Defrosting Time",
+      "unit": "m",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "2",
+      "max": "30",
+      "default": "20",
+      "value_snapshot": "20",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 453,
+      "modbus_addr": 453,
+      "mbpoll_ref": 454,
+      "name": "Functions.Defrosting.Interval",
+      "label": "Defrosting Interval",
+      "unit": "m",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "30",
+      "max": "600",
+      "default": "180",
+      "value_snapshot": "180",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 454,
+      "modbus_addr": 454,
+      "mbpoll_ref": 455,
+      "name": "Functions.Defrosting.VVX_Test",
+      "label": "Heat Exchanger Test",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 455,
+      "modbus_addr": 455,
+      "mbpoll_ref": 456,
+      "name": "Functions.WinterOperation.Mode",
+      "label": "Winter Mode",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 456,
+      "modbus_addr": 456,
+      "mbpoll_ref": 457,
+      "name": "Functions.WinterOperation.StartTemp",
+      "label": "Winter Mode Start Temperature",
+      "unit": "°C",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-20",
+      "max": "10",
+      "default": "-5",
+      "value_snapshot": "-5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 457,
+      "modbus_addr": 457,
+      "mbpoll_ref": 458,
+      "name": "Functions.WinterOperation.Fan.TL",
+      "label": "Winter Mode Fan Supply Air",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-50",
+      "max": "50",
+      "default": "-20",
+      "value_snapshot": "-20",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 458,
+      "modbus_addr": 458,
+      "mbpoll_ref": 459,
+      "name": "Functions.WinterOperation.Fan.FL",
+      "label": "Winter Mode Fan Exhaust Air",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-50",
+      "max": "50",
+      "default": "20",
+      "value_snapshot": "20",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 459,
+      "modbus_addr": 459,
+      "mbpoll_ref": 460,
+      "name": "Functions.WinterOperation.MoistReduc",
+      "label": "Winter Moisture reduction Rotor",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "100",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "0=OFF"
+    },
+    {
+      "group": "Functions",
+      "property_id": 460,
+      "modbus_addr": 460,
+      "mbpoll_ref": 461,
+      "name": "Functions.Over_Pressure_Timer_Time",
+      "label": "Overpressure Timer time",
+      "unit": "m",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "30",
+      "default": "15",
+      "value_snapshot": "15",
+      "enum": [],
+      "description": "0=OFF"
+    },
+    {
+      "group": "Functions",
+      "property_id": 461,
+      "modbus_addr": 461,
+      "mbpoll_ref": 462,
+      "name": "Functions.Forced_Timer_Time",
+      "label": "Forced Timer Time",
+      "unit": "m",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "240",
+      "default": "120",
+      "value_snapshot": "120",
+      "enum": [],
+      "description": "0=OFF"
+    },
+    {
+      "group": "Functions",
+      "property_id": 465,
+      "modbus_addr": 465,
+      "mbpoll_ref": 466,
+      "name": "Functions.PresenceSensor.Delay",
+      "label": "Presence, Switch Back Delay",
+      "unit": "h",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "72",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "0=OFF"
+    },
+    {
+      "group": "Functions",
+      "property_id": 466,
+      "modbus_addr": 466,
+      "mbpoll_ref": 467,
+      "name": "Functions.PresenceSensor.OpMode",
+      "label": "Presence, Operating mode",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "External Economy"
+        },
+        {
+          "value": "1",
+          "label": "External Comfort"
+        },
+        {
+          "value": "2",
+          "label": "External Forced"
+        },
+        {
+          "value": "3",
+          "label": "External 1"
+        },
+        {
+          "value": "4",
+          "label": "External 2"
+        }
+      ],
+      "description": "Min Regler Mode"
+    },
+    {
+      "group": "Functions",
+      "property_id": 467,
+      "modbus_addr": 467,
+      "mbpoll_ref": 468,
+      "name": "Functions.PresenceSensor.BackMode",
+      "label": "Presence, Switch Back Mode",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Standby"
+        },
+        {
+          "value": "1",
+          "label": "Stop"
+        },
+        {
+          "value": "2",
+          "label": "Economy"
+        },
+        {
+          "value": "3",
+          "label": "Comfort"
+        },
+        {
+          "value": "4",
+          "label": "Forced"
+        },
+        {
+          "value": "5",
+          "label": "Timer"
+        }
+      ],
+      "description": "Switch back to mode"
+    },
+    {
+      "group": "Functions",
+      "property_id": 470,
+      "modbus_addr": 470,
+      "mbpoll_ref": 471,
+      "name": "Functions.Type.Prio.Ext",
+      "label": "Priority, External Inputs",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Prio"
+        },
+        {
+          "value": "1",
+          "label": "Last input"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 471,
+      "modbus_addr": 471,
+      "mbpoll_ref": 472,
+      "name": "Functions.Type.Prio.Stop",
+      "label": "Priority, External Stop",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Prio"
+        },
+        {
+          "value": "1",
+          "label": "Last input"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 472,
+      "modbus_addr": 472,
+      "mbpoll_ref": 473,
+      "name": "Functions.Type.Prio.Fire",
+      "label": "Priority, External Fire",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Prio"
+        },
+        {
+          "value": "1",
+          "label": "Last input"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 475,
+      "modbus_addr": 475,
+      "mbpoll_ref": 476,
+      "name": "Functions.Type.Motor",
+      "label": "Engine type",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Induction"
+        },
+        {
+          "value": "1",
+          "label": "Stepper"
+        },
+        {
+          "value": "2",
+          "label": "Stepper N17"
+        },
+        {
+          "value": "3",
+          "label": "Stepper N24"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 476,
+      "modbus_addr": 476,
+      "mbpoll_ref": 477,
+      "name": "Functions.Type.SMC.Max_RPM",
+      "label": "Stepper Motor, Max Shaft Speed",
+      "unit": "rpm",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "20",
+      "max": "400",
+      "default": "90",
+      "value_snapshot": "90",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 477,
+      "modbus_addr": 477,
+      "mbpoll_ref": 478,
+      "name": "Functions.Type.SMC.Irun",
+      "label": "Stepper Motor, Amperage",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-10",
+      "max": "10",
+      "default": "0",
+      "value_snapshot": "-1",
+      "enum": [],
+      "description": "Adjust current"
+    },
+    {
+      "group": "Functions",
+      "property_id": 478,
+      "modbus_addr": 478,
+      "mbpoll_ref": 479,
+      "name": "Functions.Type.SMC.Direction",
+      "label": "Stepper Motor, Direction",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Clockwise"
+        },
+        {
+          "value": "1",
+          "label": "Counterclockwise"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 480,
+      "modbus_addr": 480,
+      "mbpoll_ref": 481,
+      "name": "Functions.EmergencyRun",
+      "label": "ReserveRun",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Functions",
+      "property_id": 482,
+      "modbus_addr": 482,
+      "mbpoll_ref": 483,
+      "name": "Functions.VVX_Exercise",
+      "label": "Exercise driving",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Exercise driving VVX"
+    },
+    {
+      "group": "Locks",
+      "property_id": 500,
+      "modbus_addr": 500,
+      "mbpoll_ref": 501,
+      "name": "Locks.m2.Stop",
+      "label": "Stop",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 501,
+      "modbus_addr": 501,
+      "mbpoll_ref": 502,
+      "name": "Locks.m2.Economi",
+      "label": "Economy",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 502,
+      "modbus_addr": 502,
+      "mbpoll_ref": 503,
+      "name": "Locks.m2.Comfort",
+      "label": "Comfort",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 503,
+      "modbus_addr": 503,
+      "mbpoll_ref": 504,
+      "name": "Locks.m2.Forced",
+      "label": "Forced",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 504,
+      "modbus_addr": 504,
+      "mbpoll_ref": 505,
+      "name": "Locks.m2.Timer",
+      "label": "Timer",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 505,
+      "modbus_addr": 505,
+      "mbpoll_ref": 506,
+      "name": "Locks.m2.Overpressure",
+      "label": "Overpressure Timer",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 506,
+      "modbus_addr": 506,
+      "mbpoll_ref": 507,
+      "name": "Locks.m2.Forced_Time",
+      "label": "Forced Timer",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 507,
+      "modbus_addr": 507,
+      "mbpoll_ref": 508,
+      "name": "Locks.m2.Eco",
+      "label": "ECO",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 508,
+      "modbus_addr": 508,
+      "mbpoll_ref": 509,
+      "name": "Locks.m2.Temperture",
+      "label": "Temperature",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 520,
+      "modbus_addr": 520,
+      "mbpoll_ref": 521,
+      "name": "Locks.m3.Timer_Set",
+      "label": "Timer Settings",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Locks",
+      "property_id": 521,
+      "modbus_addr": 521,
+      "mbpoll_ref": 522,
+      "name": "Locks.m3.Alarm",
+      "label": "Alarm Management",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 900,
+      "modbus_addr": 900,
+      "mbpoll_ref": 901,
+      "name": "Alarm_settings.Communication_Display",
+      "label": "Communication Disp.",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 1"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 901,
+      "modbus_addr": 901,
+      "mbpoll_ref": 902,
+      "name": "Alarm_settings.Alarm_Delay_P900",
+      "label": "Alarm Delay, P900",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "30",
+      "max": "6000",
+      "default": "60",
+      "value_snapshot": "60",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 902,
+      "modbus_addr": 902,
+      "mbpoll_ref": 903,
+      "name": "Alarm_settings.Alarm_TCP_IP",
+      "label": "Alarm TCP/IP",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "3",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 2"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 903,
+      "modbus_addr": 903,
+      "mbpoll_ref": 904,
+      "name": "Alarm_settings.Alarm_Delay_P902",
+      "label": "Alarm Delay, P902",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "60",
+      "max": "6000",
+      "default": "600",
+      "value_snapshot": "600",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 904,
+      "modbus_addr": 904,
+      "mbpoll_ref": 905,
+      "name": "Alarm_settings.Internet",
+      "label": "Internet",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "3",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 3"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 905,
+      "modbus_addr": 905,
+      "mbpoll_ref": 906,
+      "name": "Alarm_settings.Alarm_Delay_P904",
+      "label": "Alarm Delay, P904",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "60",
+      "max": "6000",
+      "default": "600",
+      "value_snapshot": "600",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 906,
+      "modbus_addr": 906,
+      "mbpoll_ref": 907,
+      "name": "Alarm_settings.Cloud",
+      "label": "Cloud",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "3",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 4"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 907,
+      "modbus_addr": 907,
+      "mbpoll_ref": 908,
+      "name": "Alarm_settings.Alarm_Delay_P906",
+      "label": "Alarm Delay, P906",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "60",
+      "max": "6000",
+      "default": "600",
+      "value_snapshot": "600",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 908,
+      "modbus_addr": 908,
+      "mbpoll_ref": 909,
+      "name": "Alarm_settings.Fan_Supply_Air",
+      "label": "Fan Supply Air",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 5"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 909,
+      "modbus_addr": 909,
+      "mbpoll_ref": 910,
+      "name": "Alarm_settings.Alarm_Delay_P908",
+      "label": "Alarm Delay, P908",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "600",
+      "default": "30",
+      "value_snapshot": "180",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 910,
+      "modbus_addr": 910,
+      "mbpoll_ref": 911,
+      "name": "Alarm_settings.Fan_Exhaust_Air",
+      "label": "Fan Exhaust Air",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 6"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 911,
+      "modbus_addr": 911,
+      "mbpoll_ref": 912,
+      "name": "Alarm_settings.Alarm_Delay_P910",
+      "label": "Alarm Delay, P910",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "600",
+      "default": "30",
+      "value_snapshot": "180",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 912,
+      "modbus_addr": 912,
+      "mbpoll_ref": 913,
+      "name": "Alarm_settings.Heat_Exchanger",
+      "label": "Heat Exchanger",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 7"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 913,
+      "modbus_addr": 913,
+      "mbpoll_ref": 914,
+      "name": "Alarm_settings.Alarm_Delay_P912",
+      "label": "Alarm Delay, P912",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "30",
+      "max": "600",
+      "default": "60",
+      "value_snapshot": "60",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 914,
+      "modbus_addr": 914,
+      "mbpoll_ref": 915,
+      "name": "Alarm_settings.Alarm_Freezer_Return_Circuit",
+      "label": "Low Water Temp",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 8"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 915,
+      "modbus_addr": 915,
+      "mbpoll_ref": 916,
+      "name": "Alarm_settings.Alarm_Delay_P914",
+      "label": "Alarm Delay, P914",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "5",
+      "max": "30",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 916,
+      "modbus_addr": 916,
+      "mbpoll_ref": 917,
+      "name": "Alarm_settings.Low_Supply_Air_Temp",
+      "label": "Low Supply Air Temp",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 9"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 917,
+      "modbus_addr": 917,
+      "mbpoll_ref": 918,
+      "name": "Alarm_settings.Alarm_Delay_P916",
+      "label": "Alarm Delay, P916",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "60",
+      "max": "6000",
+      "default": "6000",
+      "value_snapshot": "6000",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 918,
+      "modbus_addr": 918,
+      "mbpoll_ref": 919,
+      "name": "Alarm_settings.Low_Exhaust_Air_Temp",
+      "label": "Low Exhaust Air Temp",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 10"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 919,
+      "modbus_addr": 919,
+      "mbpoll_ref": 920,
+      "name": "Alarm_settings.Alarm_Delay_P918",
+      "label": "Alarm Delay, P918",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "60",
+      "max": "6000",
+      "default": "6000",
+      "value_snapshot": "6000",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 920,
+      "modbus_addr": 920,
+      "mbpoll_ref": 921,
+      "name": "Alarm_settings.Temp_Sensor_Supply_Air",
+      "label": "TempSens Supply Air",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 11"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 921,
+      "modbus_addr": 921,
+      "mbpoll_ref": 922,
+      "name": "Alarm_settings.Alarm_Delay_P920",
+      "label": "Alarm Delay, P920",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "5",
+      "max": "30",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 922,
+      "modbus_addr": 922,
+      "mbpoll_ref": 923,
+      "name": "Alarm_settings.Temp_Sensor_Exhaust_Air",
+      "label": "TempSens Exhaust Air",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 12"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 923,
+      "modbus_addr": 923,
+      "mbpoll_ref": 924,
+      "name": "Alarm_settings.Alarm_Delay_P922",
+      "label": "Alarm Delay, P922",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "5",
+      "max": "30",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 924,
+      "modbus_addr": 924,
+      "mbpoll_ref": 925,
+      "name": "Alarm_settings.Temp_Sensor_Out_Air",
+      "label": "TempSens Outdoor Air",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 13"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 925,
+      "modbus_addr": 925,
+      "mbpoll_ref": 926,
+      "name": "Alarm_settings.Alarm_Delay_P924",
+      "label": "Alarm Delay, P924",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "5",
+      "max": "30",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 926,
+      "modbus_addr": 926,
+      "mbpoll_ref": 927,
+      "name": "Alarm_settings.Temp_Sensor_Frost_Protection",
+      "label": "TempSens Water",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 14"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 927,
+      "modbus_addr": 927,
+      "mbpoll_ref": 928,
+      "name": "Alarm_settings.Alarm_Delay_P926",
+      "label": "Alarm Delay, P926",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "5",
+      "max": "30",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 928,
+      "modbus_addr": 928,
+      "mbpoll_ref": 929,
+      "name": "Alarm_settings.Humidity_Sensor",
+      "label": "Humidity Sensor",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 15"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 929,
+      "modbus_addr": 929,
+      "mbpoll_ref": 930,
+      "name": "Alarm_settings.Alarm_Delay_P928",
+      "label": "Alarm Delay, P928",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "30",
+      "max": "6000",
+      "default": "60",
+      "value_snapshot": "60",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 930,
+      "modbus_addr": 930,
+      "mbpoll_ref": 931,
+      "name": "Alarm_settings.Pressure_Value_Supply_Air",
+      "label": "Pressure Supply Air",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 16"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 931,
+      "modbus_addr": 931,
+      "mbpoll_ref": 932,
+      "name": "Alarm_settings.Alarm_Delay_P930",
+      "label": "Alarm Delay, P930",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "60",
+      "max": "6000",
+      "default": "600",
+      "value_snapshot": "600",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 932,
+      "modbus_addr": 932,
+      "mbpoll_ref": 933,
+      "name": "Alarm_settings.Pressure_Value_Exhaust_Air",
+      "label": "Pressure Exhaust Air",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 17"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 933,
+      "modbus_addr": 933,
+      "mbpoll_ref": 934,
+      "name": "Alarm_settings.Alarm_Delay_P932",
+      "label": "Alarm Delay, P932",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "60",
+      "max": "6000",
+      "default": "600",
+      "value_snapshot": "600",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 934,
+      "modbus_addr": 934,
+      "mbpoll_ref": 935,
+      "name": "Alarm_settings.Alarm_Fire",
+      "label": "Alarm Fire",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "3",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 18"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 935,
+      "modbus_addr": 935,
+      "mbpoll_ref": 936,
+      "name": "Alarm_settings.Alarm_Delay_P934",
+      "label": "Alarm Delay, P934",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "5",
+      "max": "30",
+      "default": "5",
+      "value_snapshot": "5",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 936,
+      "modbus_addr": 936,
+      "mbpoll_ref": 937,
+      "name": "Alarm_settings.High_Afterheat_Supply_Air_Temp",
+      "label": "High Afterheat Temp",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 19"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 937,
+      "modbus_addr": 937,
+      "mbpoll_ref": 938,
+      "name": "Alarm_settings.Alarm_Delay_P936",
+      "label": "Alarm Delay, P936",
+      "unit": "s",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "600",
+      "max": "9000",
+      "default": "5400",
+      "value_snapshot": "5400",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 944,
+      "modbus_addr": 944,
+      "mbpoll_ref": 945,
+      "name": "Alarm_settings.Communication_Stepper",
+      "label": "Communication Stepp.",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "2",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "A"
+        },
+        {
+          "value": "2",
+          "label": "B"
+        },
+        {
+          "value": "3",
+          "label": "C"
+        }
+      ],
+      "description": "Id 23"
+    },
+    {
+      "group": "Alarm settings",
+      "property_id": 943,
+      "modbus_addr": 943,
+      "mbpoll_ref": 944,
+      "name": "Alarm_settings.Alarm_Delay_P944",
+      "label": "Alarm Delay, P944",
+      "unit": "m",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "30",
+      "max": "6000",
+      "default": "60",
+      "value_snapshot": "60",
+      "enum": [],
+      "description": ""
+    },
+    {
+      "group": "System settings",
+      "property_id": 5100,
+      "modbus_addr": 5100,
+      "mbpoll_ref": 5101,
+      "name": "System_settings.Display.Language",
+      "label": "Language",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Svenska"
+        },
+        {
+          "value": "1",
+          "label": "English"
+        },
+        {
+          "value": "2",
+          "label": "ESTONIAN"
+        }
+      ],
+      "description": "Språk"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5110,
+      "modbus_addr": 5110,
+      "mbpoll_ref": 5111,
+      "name": "System_settings.Display.Brightness",
+      "label": "Display brightness",
+      "unit": "%",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "10",
+      "max": "100",
+      "default": "100",
+      "value_snapshot": "100",
+      "enum": [],
+      "description": "Display ljusstyrka"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5111,
+      "modbus_addr": 5111,
+      "mbpoll_ref": 5112,
+      "name": "System_settings.Display.Saver",
+      "label": "Screen saver",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "Logo"
+        }
+      ],
+      "description": "Skärmsläckare"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5120,
+      "modbus_addr": 5120,
+      "mbpoll_ref": 5121,
+      "name": "System_settings.SetTime.GMT",
+      "label": "Timezone GMT",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "2",
+      "default": "1",
+      "value_snapshot": "1",
+      "enum": [],
+      "description": "Greenwich Mean Time"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5121,
+      "modbus_addr": 5121,
+      "mbpoll_ref": 5122,
+      "name": "System_settings.SetTime.Epoch",
+      "label": "Set time",
+      "unit": "Epoch",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-2147483647",
+      "max": "2147483647",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Sätt epoch tid, från EvoCloud"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5200,
+      "modbus_addr": 5200,
+      "mbpoll_ref": 5201,
+      "name": "System_settings.Network.Enable",
+      "label": "Network Connection",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Yes"
+        }
+      ],
+      "description": "Nätverk tillgänglingt"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5201,
+      "modbus_addr": 5201,
+      "mbpoll_ref": 5202,
+      "name": "System_settings.Network.Get_ip_from",
+      "label": "Get IP Address From",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "DHCP"
+        },
+        {
+          "value": "1",
+          "label": "Static"
+        }
+      ],
+      "description": "Använd statisk eller DHCP IP"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5202,
+      "modbus_addr": 5202,
+      "mbpoll_ref": 5203,
+      "name": "System_settings.Network.Static.ip_addr.a",
+      "label": "Static IP Address (a)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5203,
+      "modbus_addr": 5203,
+      "mbpoll_ref": 5204,
+      "name": "System_settings.Network.Static.ip_addr.b",
+      "label": "(b)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5204,
+      "modbus_addr": 5204,
+      "mbpoll_ref": 5205,
+      "name": "System_settings.Network.Static.ip_addr.c",
+      "label": "(c)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5205,
+      "modbus_addr": 5205,
+      "mbpoll_ref": 5206,
+      "name": "System_settings.Network.Static.ip_addr.d",
+      "label": "(d)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5206,
+      "modbus_addr": 5206,
+      "mbpoll_ref": 5207,
+      "name": "System_settings.Network.Static.netmask.a",
+      "label": "Static Mesh Mask (a)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "255",
+      "value_snapshot": "255",
+      "enum": [],
+      "description": "Statisk nätmask"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5207,
+      "modbus_addr": 5207,
+      "mbpoll_ref": 5208,
+      "name": "System_settings.Network.Static.netmask.b",
+      "label": "(b)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "255",
+      "value_snapshot": "255",
+      "enum": [],
+      "description": "Statisk nätmask"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5208,
+      "modbus_addr": 5208,
+      "mbpoll_ref": 5209,
+      "name": "System_settings.Network.Static.netmask.c",
+      "label": "(c)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "255",
+      "value_snapshot": "255",
+      "enum": [],
+      "description": "Statisk nätmask"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5209,
+      "modbus_addr": 5209,
+      "mbpoll_ref": 5210,
+      "name": "System_settings.Network.Static.netmask.d",
+      "label": "(d)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk nätmask"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5210,
+      "modbus_addr": 5210,
+      "mbpoll_ref": 5211,
+      "name": "System_settings.Network.Static.gw_addr.a",
+      "label": "Static Gateway IP Address (a)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk gateway IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5211,
+      "modbus_addr": 5211,
+      "mbpoll_ref": 5212,
+      "name": "System_settings.Network.Static.gw_addr.b",
+      "label": "(b)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk gateway IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5212,
+      "modbus_addr": 5212,
+      "mbpoll_ref": 5213,
+      "name": "System_settings.Network.Static.gw_addr.c",
+      "label": "(c)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk gateway IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5213,
+      "modbus_addr": 5213,
+      "mbpoll_ref": 5214,
+      "name": "System_settings.Network.Static.gw_addr.d",
+      "label": "(d)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk gateway IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5214,
+      "modbus_addr": 5214,
+      "mbpoll_ref": 5215,
+      "name": "System_settings.Network.Static.dns_addr.a",
+      "label": "Static DNS IP Address (a)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk DNS IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5215,
+      "modbus_addr": 5215,
+      "mbpoll_ref": 5216,
+      "name": "System_settings.Network.Static.dns_addr.b",
+      "label": "(b)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk DNS IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5216,
+      "modbus_addr": 5216,
+      "mbpoll_ref": 5217,
+      "name": "System_settings.Network.Static.dns_addr.c",
+      "label": "(c)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk DNS IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5217,
+      "modbus_addr": 5217,
+      "mbpoll_ref": 5218,
+      "name": "System_settings.Network.Static.dns_addr.d",
+      "label": "(d)",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "255",
+      "default": "0",
+      "value_snapshot": "0",
+      "enum": [],
+      "description": "Statisk DNS IP-adress"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5220,
+      "modbus_addr": 5220,
+      "mbpoll_ref": 5221,
+      "name": "System_settings.Network.Restart_Unit",
+      "label": "Auto Restart",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Yes"
+        }
+      ],
+      "description": "Automatisk Omstart Nätverksfel"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5240,
+      "modbus_addr": 5240,
+      "mbpoll_ref": 5241,
+      "name": "System_settings.Byteport.Enable",
+      "label": "Connect to EvoCloud",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Yes"
+        }
+      ],
+      "description": "Anslut till molntjänst"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5241,
+      "modbus_addr": 5241,
+      "mbpoll_ref": 5242,
+      "name": "System_settings.Byteport.Allow_admin.Mode",
+      "label": "Allow Remote Control",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "2",
+          "label": "Time"
+        }
+      ],
+      "description": "Tillåt fjärrstyrning"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5242,
+      "modbus_addr": 5242,
+      "mbpoll_ref": 5243,
+      "name": "System_settings.Byteport.Allow_admin.Time",
+      "label": "Remote Control Time",
+      "unit": "h",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "1",
+      "max": "720",
+      "default": "72",
+      "value_snapshot": "72",
+      "enum": [],
+      "description": "Fjärrstyrningstid"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5290,
+      "modbus_addr": 5290,
+      "mbpoll_ref": 5291,
+      "name": "System_settings.EvoControl_Restart",
+      "label": "Restart Unit",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Yes"
+        }
+      ],
+      "description": "Omstart"
+    },
+    {
+      "group": "System settings",
+      "property_id": 5300,
+      "modbus_addr": 5300,
+      "mbpoll_ref": 5301,
+      "name": "System_settings.Restore.Fan",
+      "label": "Fan",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Level 1"
+        },
+        {
+          "value": "2",
+          "label": "Level 2"
+        },
+        {
+          "value": "3",
+          "label": "Level 1&2"
+        },
+        {
+          "value": "4",
+          "label": "Service"
+        },
+        {
+          "value": "5",
+          "label": "Master"
+        },
+        {
+          "value": "6",
+          "label": "Acetec"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "System settings",
+      "property_id": 5301,
+      "modbus_addr": 5301,
+      "mbpoll_ref": 5302,
+      "name": "System_settings.Restore.Temperature",
+      "label": "Temperature",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Level 1"
+        },
+        {
+          "value": "2",
+          "label": "Level 2"
+        },
+        {
+          "value": "3",
+          "label": "Level 1&2"
+        },
+        {
+          "value": "4",
+          "label": "Service"
+        },
+        {
+          "value": "5",
+          "label": "Master"
+        },
+        {
+          "value": "6",
+          "label": "Acetec"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "System settings",
+      "property_id": 5302,
+      "modbus_addr": 5302,
+      "mbpoll_ref": 5303,
+      "name": "System_settings.Restore.Sensors",
+      "label": "Extra Sensor",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Level 1"
+        },
+        {
+          "value": "2",
+          "label": "Level 2"
+        },
+        {
+          "value": "3",
+          "label": "Level 1&2"
+        },
+        {
+          "value": "4",
+          "label": "Service"
+        },
+        {
+          "value": "5",
+          "label": "Master"
+        },
+        {
+          "value": "6",
+          "label": "Acetec"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "System settings",
+      "property_id": 5303,
+      "modbus_addr": 5303,
+      "mbpoll_ref": 5304,
+      "name": "System_settings.Restore.Functions",
+      "label": "Functions",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Level 1"
+        },
+        {
+          "value": "2",
+          "label": "Level 2"
+        },
+        {
+          "value": "3",
+          "label": "Level 1&2"
+        },
+        {
+          "value": "4",
+          "label": "Service"
+        },
+        {
+          "value": "5",
+          "label": "Master"
+        },
+        {
+          "value": "6",
+          "label": "Acetec"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "System settings",
+      "property_id": 5304,
+      "modbus_addr": 5304,
+      "mbpoll_ref": 5305,
+      "name": "System_settings.Restore.Locks",
+      "label": "Key Lock",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Level 1"
+        },
+        {
+          "value": "2",
+          "label": "Level 2"
+        },
+        {
+          "value": "3",
+          "label": "Level 1&2"
+        },
+        {
+          "value": "4",
+          "label": "Service"
+        },
+        {
+          "value": "5",
+          "label": "Master"
+        },
+        {
+          "value": "6",
+          "label": "Acetec"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "System settings",
+      "property_id": 5305,
+      "modbus_addr": 5305,
+      "mbpoll_ref": 5306,
+      "name": "System_settings.Restore.Alarm_settings",
+      "label": "Alarm Settings",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "Level 1"
+        },
+        {
+          "value": "2",
+          "label": "Level 2"
+        },
+        {
+          "value": "3",
+          "label": "Level 1&2"
+        },
+        {
+          "value": "4",
+          "label": "Service"
+        },
+        {
+          "value": "5",
+          "label": "Master"
+        },
+        {
+          "value": "6",
+          "label": "Acetec"
+        }
+      ],
+      "description": ""
+    },
+    {
+      "group": "Various",
+      "property_id": 1010,
+      "modbus_addr": 1010,
+      "mbpoll_ref": 1011,
+      "name": "Various.Mode.Current",
+      "label": "Operating Mode",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "1",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Standby"
+        },
+        {
+          "value": "1",
+          "label": "Stop"
+        },
+        {
+          "value": "2",
+          "label": "Economy"
+        },
+        {
+          "value": "3",
+          "label": "Comfort"
+        },
+        {
+          "value": "4",
+          "label": "Forced"
+        },
+        {
+          "value": "5",
+          "label": "Overpressure Time"
+        },
+        {
+          "value": "6",
+          "label": "Forced Time"
+        },
+        {
+          "value": "7",
+          "label": "External Fire"
+        },
+        {
+          "value": "8",
+          "label": "External Stop"
+        },
+        {
+          "value": "9",
+          "label": "External Economy"
+        },
+        {
+          "value": "10",
+          "label": "External Comfort"
+        },
+        {
+          "value": "11",
+          "label": "External Forced"
+        },
+        {
+          "value": "12",
+          "label": "External 1"
+        },
+        {
+          "value": "13",
+          "label": "External 2"
+        },
+        {
+          "value": "14",
+          "label": "Timer Off"
+        },
+        {
+          "value": "15",
+          "label": "Timer Economy"
+        },
+        {
+          "value": "16",
+          "label": "Timer Comfort"
+        },
+        {
+          "value": "17",
+          "label": "Timer Forced"
+        },
+        {
+          "value": "18",
+          "label": "Timer External 1"
+        },
+        {
+          "value": "19",
+          "label": "Timer External 2"
+        },
+        {
+          "value": "20",
+          "label": "Timer Economy AirQ"
+        },
+        {
+          "value": "21",
+          "label": "Timer Comfort AirQ"
+        },
+        {
+          "value": "22",
+          "label": "Timer Forced AirQ"
+        }
+      ],
+      "description": "Regler mode"
+    },
+    {
+      "group": "Various",
+      "property_id": 1016,
+      "modbus_addr": 1016,
+      "mbpoll_ref": 1017,
+      "name": "Various.Mode.Timer",
+      "label": "Timer",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Knapp meny 2"
+    },
+    {
+      "group": "Various",
+      "property_id": 1017,
+      "modbus_addr": 1017,
+      "mbpoll_ref": 1018,
+      "name": "Various.Mode.Eco",
+      "label": "ECO",
+      "unit": "",
+      "datatype": "enum",
+      "writable": true,
+      "scale": 1,
+      "min": "",
+      "max": "",
+      "default": "",
+      "value_snapshot": "0",
+      "enum": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Knapp meny 2"
+    },
+    {
+      "group": "Various",
+      "property_id": 1021,
+      "modbus_addr": 1021,
+      "mbpoll_ref": 1022,
+      "name": "Various.Service.Last",
+      "label": "Date of last service",
+      "unit": "Epoch",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "-1",
+      "max": "2147483647",
+      "default": "-1",
+      "value_snapshot": "1784027006",
+      "enum": [],
+      "description": "Epoch"
+    },
+    {
+      "group": "Various",
+      "property_id": 1023,
+      "modbus_addr": 1023,
+      "mbpoll_ref": 1024,
+      "name": "Various.Service.Interval",
+      "label": "Service intervals",
+      "unit": "m",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "36",
+      "default": "12",
+      "value_snapshot": "12",
+      "enum": [],
+      "description": "Serviceintervall"
+    },
+    {
+      "group": "Various",
+      "property_id": 1030,
+      "modbus_addr": 1030,
+      "mbpoll_ref": 1031,
+      "name": "Various.Auth.Pin1",
+      "label": "Authorization level 1",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "99999999",
+      "default": "6374",
+      "value_snapshot": "6374",
+      "enum": [],
+      "description": "Nivå 1"
+    },
+    {
+      "group": "Various",
+      "property_id": 1031,
+      "modbus_addr": 1031,
+      "mbpoll_ref": 1032,
+      "name": "Various.Auth.Pin2",
+      "label": "Authorization level 2",
+      "unit": "",
+      "datatype": "number",
+      "writable": true,
+      "scale": 1,
+      "min": "0",
+      "max": "99999999",
+      "default": "8990",
+      "value_snapshot": "8990",
+      "enum": [],
+      "description": "Nivå 2"
+    }
+  ]
+}
