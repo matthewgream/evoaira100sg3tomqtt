@@ -1,4 +1,4 @@
-# EvoAir A100S G3 (Acetec) — Modbus TCP register map & reader
+# Acetec EvoAir A100S G3 — Modbus TCP register map & reader
 
 Read-only tooling for the EvoAir / Acetec HRV unit over **Modbus TCP**.
 
