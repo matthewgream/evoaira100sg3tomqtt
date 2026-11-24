@@ -37,7 +37,7 @@
 #define EVOAIR_PORT_DEFAULT 502
 #define EVOAIR_UNIT_DEFAULT 1
 #define EVOAIR_TIMEOUT_MS   1500
-#define INTERVAL_DEFAULT    30
+#define INTERVAL_DEFAULT    60
 
 #define MQTT_SERVER_DEFAULT "mqtt://localhost"
 #define MQTT_CLIENT_DEFAULT "evoaira100sg3tomqtt"
@@ -207,7 +207,7 @@ bool evoair_publish(const time_t ts) {
     return true;
 }
 
-// on the clock: interval 30 = at :00 and :30; a line when the unit stops answering, and when it answers again
+// on the clock: interval 60 = at :00 each minute; a line when the unit stops answering, and when it answers again
 void execute(volatile bool *running) {
     printf("executing (host='%s', port=%d, unit=%d, interval=%d seconds, topic='%s')\n", evoair_host, evoair_port, evoair_unit, interval, mqtt_topic);
     time_t failing_since = 0;

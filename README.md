@@ -9,7 +9,7 @@ common structure and config convention.
 
 ## What it does
 
-Every `interval` seconds, on the clock (30: at :00 and :30), it connects to the unit, reads its live values one
+Every `interval` seconds, on the clock (60: at :00 each minute), it connects to the unit, reads its live values one
 register at a time, disconnects, and publishes them to `mqtt-topic`. Not retained. A value whose read fails is
 `null`; if the unit can't be reached (or three reads in a row fail) nothing is published that time. A line is logged
 when the unit stops answering, and when it answers again; with `debug=true`, each message.
@@ -77,7 +77,7 @@ Every setting is a config-file `key=value` **and** an equivalent `--key value` c
 | `evoair-host` | `evoair.local` | the unit: a name (resolved each time, so an mDNS name that follows it works) or an IP |
 | `evoair-port` | `502` | its Modbus TCP port |
 | `evoair-unit` | `1` | its Modbus unit (slave) id |
-| `interval` | `30` | seconds between reads |
+| `interval` | `60` | seconds between reads |
 | `debug` | `false` | each message, and each failed read |
 
 ## Output (MQTT)
