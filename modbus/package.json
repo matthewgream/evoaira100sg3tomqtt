@@ -1,0 +1,15 @@
+{
+  "name": "evoair",
+  "version": "1.0.0",
+  "description": "EvoAir A100S G3 (Acetec) Modbus TCP register map + reader",
+  "type": "commonjs",
+  "private": true,
+  "scripts": {
+    "parse": "node parse-registers.js",
+    "read": "node evoair-read.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "modbus-serial": "^8.0.17"
+  }
+}
