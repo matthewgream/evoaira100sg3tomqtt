@@ -1,8 +1,10 @@
 # Acetec EvoAir A100S G3 — Modbus TCP register map & reader
 
-Read-only tooling for the EvoAir / Acetec HRV unit over **Modbus TCP**.
+Read-only tooling for the EvoAir / Acetec HRV unit over **Modbus TCP**. Part of
+[evoaira100sg3tomqtt](../README.md): the daemon at the top level publishes the unit's live values to MQTT; this
+directory is the register map and a reader.
 
-- Device: `192.168.0.125`, port `502`, **unit/slave id `1`**, **holding registers** (FC 03).
+- Device: `192.168.0.125` (on the LAN as `evoair.local`), port `502`, **unit/slave id `1`**, **holding registers** (FC 03).
 - MAC `80-1f-12-76-a8-d2`, cloud namespace `acetec` (evocloud equipment 288).
 
 ## Address mapping (verified live 2026-07-21)

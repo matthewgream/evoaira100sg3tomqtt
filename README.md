@@ -7,6 +7,11 @@ operating mode, the supply, exhaust and outdoor air temperatures, and the supply
 One of a small family of single-binary *tomqtt daemons (gqgmctomqtt, rtsptomqtt, p1metertomqtt, ...) that share a
 common structure and config convention.
 
+| | |
+|---|---|
+| this directory | the daemon (`evoaira100sg3tomqtt.c`, its config, service and Makefile) |
+| [`modbus/`](modbus/) | the unit's Modbus research: its settings register map (211 registers, from the web interface's *Advanced settings* page), a read-only Node reader driven by the map, and the saved pages they came from (formerly the `acetec-evoair-modbus` repo, its history kept) |
+
 ## What it does
 
 Every `interval` seconds, on the clock (60: at :00 each minute), it connects to the unit, reads its live values one
@@ -19,7 +24,9 @@ Read-only: nothing is ever written to the unit.
 ## The registers
 
 The unit's properties are numbered in its web interface (property id); the property id is the 0-based Modbus
-holding register (FC 03), slave/unit id 1. The live values are its `Measure.*` properties:
+holding register (FC 03), slave/unit id 1 (see [`modbus/README.md`](modbus/README.md)). Its settings are mapped in
+[`modbus/registers.csv`](modbus/registers.csv); its live values are its `Measure.*` properties, 1100–1208, listed with
+their units and labels in the saved cloud data-log page, [`modbus/datalog.html`](modbus/datalog.html). The ones published:
 
 | member | register | property | value |
 |---|---|---|---|
