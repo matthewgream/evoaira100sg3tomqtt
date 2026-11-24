@@ -1,0 +1,15 @@
+[Unit]
+Description=evoaira100sg3tomqtt - EvoAir A100S G3 (ventilation) to MQTT
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/evoaira100sg3tomqtt --config /etc/default/evoaira100sg3tomqtt
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
