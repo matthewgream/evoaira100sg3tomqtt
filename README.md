@@ -80,7 +80,7 @@ Every setting is a config-file `key=value` **and** an equivalent `--key value` c
 |---|---|---|
 | `mqtt-server` | `mqtt://localhost` | broker URL |
 | `mqtt-client` | `evoaira100sg3tomqtt` | client id (prefix) |
-| `mqtt-topic` | `sensors/evoair` | topic to publish to |
+| `mqtt-topic` | `evoair` | topic to publish to |
 | `evoair-host` | `evoair.local` | the unit: a name (resolved each time, so an mDNS name that follows it works) or an IP |
 | `evoair-port` | `502` | its Modbus TCP port |
 | `evoair-unit` | `1` | its Modbus unit (slave) id |
@@ -90,8 +90,8 @@ Every setting is a config-file `key=value` **and** an equivalent `--key value` c
 ## Output (MQTT)
 
 ```
-$ mosquitto_sub -v -t 'sensors/evoair'
-sensors/evoair {"ts":1795543230,"mode":"Forced","mode_extra":"Off","temperature_supply":5.2,"temperature_exhaust":12.4,
+$ mosquitto_sub -v -t 'evoair'
+evoair {"ts":1795543230,"mode":"Forced","mode_extra":"Off","temperature_supply":5.2,"temperature_exhaust":12.4,
   "temperature_outdoor":-2.0,"capacity_supply":90,"capacity_exhaust":83}
 ```
 

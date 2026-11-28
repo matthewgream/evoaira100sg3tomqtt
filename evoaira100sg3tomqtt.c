@@ -41,7 +41,7 @@
 
 #define MQTT_SERVER_DEFAULT "mqtt://localhost"
 #define MQTT_CLIENT_DEFAULT "evoaira100sg3tomqtt"
-#define MQTT_TOPIC_DEFAULT  "sensors/evoair"
+#define MQTT_TOPIC_DEFAULT  "evoair"
 
 #define FAILURES_MAXIMUM    3 // reads failing in a row: the connection's gone, nothing published this time
 
