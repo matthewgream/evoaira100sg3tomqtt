@@ -129,12 +129,17 @@ void mqtt_end(void) {
 // -----------------------------------------------------------------------------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
-void mqtt_send(const char *topic, const char *message, const int length) {
+// as mqtt_send, with its own QoS and retain (a state, for the broker to hand each new subscriber)
+void mqtt_send_with(const char *topic, const char *message, const int length, const int qos, const bool retain) {
     if (!mosq)
         return;
-    const int result = mosquitto_publish(mosq, NULL, topic, length, message, MQTT_PUBLISH_QOS, MQTT_PUBLISH_RETAIN);
+    const int result = mosquitto_publish(mosq, NULL, topic, length, message, qos, retain);
     if (result != MOSQ_ERR_SUCCESS)
         fprintf(stderr, "mqtt: publish error: %s\n", mosquitto_strerror(result));
+}
+
+void mqtt_send(const char *topic, const char *message, const int length) {
+    mqtt_send_with(topic, message, length, MQTT_PUBLISH_QOS, MQTT_PUBLISH_RETAIN);
 }
 
 // -----------------------------------------------------------------------------------------------------------------------------------------

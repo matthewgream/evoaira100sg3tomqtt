@@ -18,6 +18,11 @@ typedef struct {
 config_entry_t config_entries[CONFIG_MAX_ENTRIES];
 int config_entry_count = 0;
 
+// a token, password, secret or key is shown in the journal only as set
+static bool __config_is_secret(const char *name) {
+    return strstr(name, "token") != NULL || strstr(name, "pass") != NULL || strstr(name, "secret") != NULL || strstr(name, "key") != NULL;
+}
+
 void __config_set_value(const char *key, const char *value) {
     for (int i = 0; i < config_entry_count; i++)
         if (strcmp(config_entries[i].key, key) == 0) {
@@ -131,7 +136,7 @@ bool config_load(const char *config_file, const int argc, const char *argv[], co
     for (int i = 1; options_long[i].name != NULL; i++) {
         const char *value = config_get_string(options_long[i].name, NULL);
         if (value != NULL)
-            printf(", %s='%s'", options_long[i].name, value);
+            printf(", %s='%s'", options_long[i].name, __config_is_secret(options_long[i].name) && *value ? "(set)" : value);
     }
     printf("\n");
     return true;

@@ -3,22 +3,31 @@
 
 /**
  * EvoAir A100S G3 to MQTT: read the ventilation unit's live values (Acetec EvoAir A100S G3, Modbus TCP) every interval - its operating
- * mode, the supply, exhaust and outdoor air temperatures, the supply and exhaust fan capacities - and publish them as one JSON object
+ * mode, the supply, exhaust and outdoor air temperatures, the supply and exhaust fan capacities, and whether its ECO and winter functions
+ * are enabled (settings) - and publish them as one JSON object, to <mqtt-topic>/state.
+ *
+ * And every evocloud-interval, its alarms: the unit reports them to Acetec's cloud (evocloud), and no Modbus register for them is known,
+ * so log in there, read the equipment's alarm list, log out, and publish the list (retained), to <mqtt-topic>/alarms. Read-only: nothing
+ * is acknowledged or set
  */
 
 // -----------------------------------------------------------------------------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
+#include <ctype.h>
 #include <errno.h>
 #include <signal.h>
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <time.h>
 #include <unistd.h>
 
+#include <curl/curl.h>
 #include <modbus.h>
 
 #define MQTT_CONNECT_TIMEOUT 60
@@ -31,32 +40,44 @@
 // -----------------------------------------------------------------------------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
-#define CONFIG_FILE_DEFAULT "evoaira100sg3tomqtt.cfg"
+#define CONFIG_FILE_DEFAULT        "evoaira100sg3tomqtt.cfg"
 
-#define EVOAIR_HOST_DEFAULT "evoair.local"
-#define EVOAIR_PORT_DEFAULT 502
-#define EVOAIR_UNIT_DEFAULT 1
-#define EVOAIR_TIMEOUT_MS   1500
-#define INTERVAL_DEFAULT    60
+#define EVOAIR_HOST_DEFAULT        "evoair.local"
+#define EVOAIR_PORT_DEFAULT        502
+#define EVOAIR_UNIT_DEFAULT        1
+#define EVOAIR_TIMEOUT_MS          1500
+#define INTERVAL_DEFAULT           60
 
-#define MQTT_SERVER_DEFAULT "mqtt://localhost"
-#define MQTT_CLIENT_DEFAULT "evoaira100sg3tomqtt"
-#define MQTT_TOPIC_DEFAULT  "evoair"
+#define MQTT_SERVER_DEFAULT        "mqtt://localhost"
+#define MQTT_CLIENT_DEFAULT        "evoaira100sg3tomqtt"
+#define MQTT_TOPIC_DEFAULT         "evoair"
 
-#define FAILURES_MAXIMUM    3 // reads failing in a row: the connection's gone, nothing published this time
+#define FAILURES_MAXIMUM           3 // reads failing in a row: the connection's gone, nothing published this time
+
+#define EVOCLOUD_URL_DEFAULT       "https://evocloud.acetec.se/evocloud"
+#define EVOCLOUD_EQUIPMENT_DEFAULT 288
+#define EVOCLOUD_INTERVAL_DEFAULT  10800 // every 3 h
+#define EVOCLOUD_INTERVAL_MINIMUM  600   // a login each check: not more often than every 10 min
+#define EVOCLOUD_TIMEOUT           20    // seconds, a request (10 to connect)
+#define EVOCLOUD_PAGE_MAXIMUM      (1024 * 1024)
+#define EVOCLOUD_CA_PATH           "/etc/ssl/certs"
+#define EVOCLOUD_QOS               1
+#define EVOCLOUD_RETAIN            true // a state: the broker hands it to each new subscriber (the watchdog, after a restart)
 
 // -----------------------------------------------------------------------------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
-// the unit's live values: its "Measure.*" properties, where the property id is the 0-based holding register (FC 03). Read one at a time:
-// the unit fails a block read that spans an address it doesn't implement. Labels as the unit's own (English) web interface shows them.
+// the unit's live values: its "Measure.*" properties, where the property id is the 0-based holding register (FC 03); and two of its
+// settings, its ECO and winter functions enabled or not (configuration, as profiles that drive what the unit does - not what it is doing
+// now: mode_extra says that, e.g. "Winter Mode"). Read one at a time: the unit fails a block read that spans an address it doesn't
+// implement. Labels as the unit's own (English) web interface shows them.
 
 static const char *const MODE_NAMES[] = { "Standby",          "Stop",       "Economy",    "Comfort",   "Forced",        "Overpressure Time", "Forced Time",  "External Fire",    "External Stop",    "External Economy",   "External Comfort",
                                           "External Forced",  "External 1", "External 2", "Timer Off", "Timer Economy", "Timer Comfort",     "Timer Forced", "Timer External 1", "Timer External 2", "Timer Economy AirQ", "Timer Comfort AirQ",
                                           "Timer Forced AirQ" };
 static const char *const MODE_EXTRA_NAMES[] = { "Off", "Defrost", "Keep Warm", "Freeze Protection", "Cool Recovery", "Free Cooling", "ReserveRun", "Moisture reduction", "Winter Mode", "De-icing", "VVX Check", "Startup", "Presence" };
 
-typedef enum { VALUE_ENUM, VALUE_TENTHS, VALUE_INTEGER } value_type_t;
+typedef enum { VALUE_ENUM, VALUE_BOOLEAN, VALUE_TENTHS, VALUE_INTEGER } value_type_t;
 
 typedef struct {
     const char *name; // its JSON member
@@ -76,32 +97,122 @@ static const evoair_register_t evoair_registers[] = {
     { "temperature_outdoor", 1112, VALUE_TENTHS, NULL, 0 },       // Measure.temp.ul - Uteluft, °C, signed x10
     { "capacity_supply", 1150, VALUE_INTEGER, NULL, 0 },          // Measure.fan.tl_perc - Tilluft fläktstyrsignal, %
     { "capacity_exhaust", 1160, VALUE_INTEGER, NULL, 0 },         // Measure.fan.fl_perc - Frånluft fläktstyrsignal, %
+    { "eco_mode_enabled", 400, VALUE_BOOLEAN, NULL, 0 },          // Functions.ECO.Mode - ECO Mode (a setting): 0 Off, 1 On
+    { "winter_mode_enabled", 455, VALUE_BOOLEAN, NULL, 0 },       // Functions.WinterOperation.Mode - Winter Mode (a setting): 0 Off, 1 On
 };
 #define EVOAIR_REGISTERS_COUNT (int)(sizeof(evoair_registers) / sizeof(evoair_registers[0]))
+
+// the unit's alarms, numbered and named as its alarm settings have them (Alarm_settings.*, "Id N" in modbus/registers.csv); the cloud's
+// alarm list names them the same way ("Fan Exhaust Air"). Each is published, listed or not, so that each one clears on its own
+typedef struct {
+    int id;
+    const char *name;
+} evocloud_kind_t;
+
+static const evocloud_kind_t evocloud_kinds[] = {
+    { 1, "Communication Disp." },
+    { 2, "Alarm TCP/IP" },
+    { 3, "Internet" },
+    { 4, "Cloud" },
+    { 5, "Fan Supply Air" },
+    { 6, "Fan Exhaust Air" },
+    { 7, "Heat Exchanger" },
+    { 8, "Low Water Temp" },
+    { 9, "Low Supply Air Temp" },
+    { 10, "Low Exhaust Air Temp" },
+    { 11, "TempSens Supply Air" },
+    { 12, "TempSens Exhaust Air" },
+    { 13, "TempSens Outdoor Air" },
+    { 14, "TempSens Water" },
+    { 15, "Humidity Sensor" },
+    { 16, "Pressure Supply Air" },
+    { 17, "Pressure Exhaust Air" },
+    { 18, "Alarm Fire" },
+    { 19, "High Afterheat Temp" },
+    { 23, "Communication Stepp." },
+};
+#define EVOCLOUD_KINDS_COUNT (int)(sizeof(evocloud_kinds) / sizeof(evocloud_kinds[0]))
+
+// evocloud.acetec.se sends its certificate without the intermediate that issued it (a browser fetches that itself, from the certificate's
+// CA Issuers URL), so it's here: Certum DV TLS G2 R39 CA, issued by Certum Trusted Root CA, valid to 2039-06-05, SHA-256
+// 83:C0:A5:A7:68:44:C8:40:DF:AF:82:0F:FD:02:AD:F6:57:3A:26:82:3E:F6:AF:75:8A:33:84:A0:AC:04:40:83 - trusted along with the system's roots
+static char evocloud_ca[] = "-----BEGIN CERTIFICATE-----\n"
+                            "MIIGnTCCBIWgAwIBAgIRAKgt2eXcr98TIF5wBD5rlagwDQYJKoZIhvcNAQENBQAw\n"
+                            "ejELMAkGA1UEBhMCUEwxITAfBgNVBAoTGEFzc2VjbyBEYXRhIFN5c3RlbXMgUy5B\n"
+                            "LjEnMCUGA1UECxMeQ2VydHVtIENlcnRpZmljYXRpb24gQXV0aG9yaXR5MR8wHQYD\n"
+                            "VQQDExZDZXJ0dW0gVHJ1c3RlZCBSb290IENBMB4XDTI0MDYxODA3NDEyMloXDTM5\n"
+                            "MDYwNTA3NDEyMlowUjELMAkGA1UEBhMCUEwxITAfBgNVBAoMGEFzc2VjbyBEYXRh\n"
+                            "IFN5c3RlbXMgUy5BLjEgMB4GA1UEAwwXQ2VydHVtIERWIFRMUyBHMiBSMzkgQ0Ew\n"
+                            "ggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCo52NXEXWoO2w6zQeBtNer\n"
+                            "d5ahhe8RgM8XVpwGEFoovjHc4K+Cp3auUWVlt7/ARthJoxOttF+jaSrlSve9mWnm\n"
+                            "TJOo1QLuoOTWuZ9XUkMjDG1ztTbFsgRqQyOtZsDqniHD79wqD49DQW4geVslp9/L\n"
+                            "iTQKUpPawtAwpBeoaRXL8RJ8xjNA+2bEr6vesz2MEvvhpWBSWNAIR5O5YbiLztQ9\n"
+                            "KdOuBYS0CW59ptuCjg3AuLcp8aOjk9z/kJc8xKkO48hLTp+HpdHkuI+iFWZn0aCL\n"
+                            "lM/ngpdoBw+NGs6TMC8B6BcK7y/zl8FsNC4gE86Kfd8J9zWhCA7umHnBXCSYCKRx\n"
+                            "H5o7DtoGiWXvcRKYpGtWt9czdUa1edSk5mTrwZGEXLAkX1ECiAq4GS5vEGjrEQ1u\n"
+                            "x8mag2LDh7ZnXdcyzkKZKGsx7uExe3Nx5gWWZMXFrZ5v+uxynKogHUY2vdIMB3dn\n"
+                            "9qRYwpzvn3msfBbkRTAcS9eis1AY0Xxqlt3aXkVyqfKhdJxOPpzATM+Ve4jZSd1n\n"
+                            "LzEj+kFuHnv2jyOY3Vb35n3EmW8yAwG1OWX/QnemMA5s2fZ+ZydHOTG4DkwXnaTr\n"
+                            "R/vUhM+FNywNUlvzYjcM6zt3Ysf9M1hK5PjUEKzsPf5BrIp0fs1zhlVC+cgBN2+J\n"
+                            "PtYwxP1nNpxwBgtIPoTk6wIDAQABo4IBRDCCAUAwcQYIKwYBBQUHAQEEZTBjMDcG\n"
+                            "CCsGAQUFBzAChitodHRwOi8vc3ViY2EucmVwb3NpdG9yeS5jZXJ0dW0ucGwvY3Ry\n"
+                            "Y2EuY2VyMCgGCCsGAQUFBzABhhxodHRwOi8vc3ViY2Eub2NzcC1jZXJ0dW0uY29t\n"
+                            "MB8GA1UdIwQYMBaAFIz7HHW8AtOfTi5I2flgVKrEs0/6MBIGA1UdEwEB/wQIMAYB\n"
+                            "Af8CAQAwNQYDVR0fBC4wLDAqoCigJoYkaHR0cDovL3N1YmNhLmNybC5jZXJ0dW0u\n"
+                            "cGwvY3RyY2EuY3JsMB0GA1UdJQQWMBQGCCsGAQUFBwMCBggrBgEFBQcDATAOBgNV\n"
+                            "HQ8BAf8EBAMCAQYwEQYDVR0gBAowCDAGBgRVHSAAMB0GA1UdDgQWBBQzqHe3AThv\n"
+                            "Xx8kJKIebBTjbiID3zANBgkqhkiG9w0BAQ0FAAOCAgEACDQ1ggBelZZ/NYs1nFKW\n"
+                            "HnDrA8Y4pv0lvxLzSAC4ejGavMXqPTXHA+DEh9kHNd8tVlo24+6YN96Gspb1kMXR\n"
+                            "uuql23/6R6Fpqg49dkQ1/DobsWvAHoYeZvsaAgaKRD3bvsAcB0JBhyBVT/88S9gu\n"
+                            "DnS5YKMldiLMkVW1Noskd4dHEJ2mkJcVzJIJ0Y4johA1lC1JnZMjkB8ZTNIblkgJ\n"
+                            "K6PqlhYkeMOkx+XbmUuUgh29T0sPne7/V6PHnbEJIxUs40+iLCF0HrdqZypjvWQq\n"
+                            "pSmHRHI3UWVERDeERca0uJ3I+a5ER9vUL9u5ilGG4afyx7QwzitBG+1rU3nRsHyZ\n"
+                            "g6osILL/MWc0AbWJMyKzQ9Guj+uwq47h6BC9BsWF34pJeDC8EuN3HNxPlSWSII9l\n"
+                            "Omwtipvq0EL1iocJhXdlsG+jIUVs/Sl/Um9JiZV+h/MoytnrPrWMIj+0zz6BdaPP\n"
+                            "2sT6wcLzpnwYcE9FWSbQrzNpL283EOUkObjc8AIxICzPHGusF0IqsO+sj9XzvLTh\n"
+                            "TjKfFlzx4NR8gbK7m8sXq6cgP4UAtyvDswebFIRQiuhjqOT9G7+56+4zC0RaEZx/\n"
+                            "LwoFE+ObVXxX674szQvIc+7WPCooVsUbwZIikzJqZb4gJQ1OQx23CgyyYlsPHIDN\n"
+                            "8FpPkganuCwy++7umTkM7+Q=\n"
+                            "-----END CERTIFICATE-----\n";
 
 // -----------------------------------------------------------------------------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
 const struct option config_options[] = {
-    { "config", required_argument, 0, 0 },      // config
-    { "mqtt-server", required_argument, 0, 0 }, // mqtt
-    { "mqtt-client", required_argument, 0, 0 }, // mqtt
-    { "mqtt-topic", required_argument, 0, 0 },  // mqtt
-    { "evoair-host", required_argument, 0, 0 }, // evoair
-    { "evoair-port", required_argument, 0, 0 }, // evoair
-    { "evoair-unit", required_argument, 0, 0 }, // evoair
-    { "interval", required_argument, 0, 0 },    // interval
-    { "debug", required_argument, 0, 0 },       // debug
+    { "config", required_argument, 0, 0 },             // config
+    { "mqtt-server", required_argument, 0, 0 },        // mqtt
+    { "mqtt-client", required_argument, 0, 0 },        // mqtt
+    { "mqtt-topic", required_argument, 0, 0 },         // mqtt
+    { "evoair-host", required_argument, 0, 0 },        // evoair
+    { "evoair-port", required_argument, 0, 0 },        // evoair
+    { "evoair-unit", required_argument, 0, 0 },        // evoair
+    { "interval", required_argument, 0, 0 },           // interval
+    { "evocloud-url", required_argument, 0, 0 },       // evocloud
+    { "evocloud-equipment", required_argument, 0, 0 }, // evocloud
+    { "evocloud-email", required_argument, 0, 0 },     // evocloud
+    { "evocloud-password", required_argument, 0, 0 },  // evocloud (in the startup line only as set)
+    { "evocloud-interval", required_argument, 0, 0 },  // evocloud
+    { "evocloud-topic", required_argument, 0, 0 },     // evocloud
+    { "debug", required_argument, 0, 0 },              // debug
     { 0, 0, 0, 0 },
 };
 
 bool debug = false;
 MqttConfig mqtt_config;
-const char *mqtt_topic;
+const char *mqtt_topic; // the base: <mqtt-topic>/state, <mqtt-topic>/alarms
+char mqtt_topic_state[128];
 const char *evoair_host;
 int evoair_port;
 int evoair_unit;
 int interval;
+char evocloud_url[256];
+int evocloud_equipment;
+const char *evocloud_email;
+const char *evocloud_password;
+int evocloud_interval;
+char evocloud_topic_default[128];
+const char *evocloud_topic;
+bool evocloud_enabled = false;
 
 bool config(const int argc, const char *argv[]) {
     if (!config_load(CONFIG_FILE_DEFAULT, argc, argv, config_options))
@@ -111,12 +222,25 @@ bool config(const int argc, const char *argv[]) {
     mqtt_config.client = config_get_string("mqtt-client", MQTT_CLIENT_DEFAULT);
     mqtt_config.debug = debug;
     mqtt_topic = config_get_string("mqtt-topic", MQTT_TOPIC_DEFAULT);
+    snprintf(mqtt_topic_state, sizeof(mqtt_topic_state), "%s/state", mqtt_topic);
     evoair_host = config_get_string("evoair-host", EVOAIR_HOST_DEFAULT);
     evoair_port = config_get_integer("evoair-port", EVOAIR_PORT_DEFAULT);
     evoair_unit = config_get_integer("evoair-unit", EVOAIR_UNIT_DEFAULT);
     interval = config_get_integer("interval", INTERVAL_DEFAULT);
     if (interval < 1)
         interval = 1;
+    snprintf(evocloud_url, sizeof(evocloud_url), "%s", config_get_string("evocloud-url", EVOCLOUD_URL_DEFAULT));
+    for (size_t length = strlen(evocloud_url); length > 0 && evocloud_url[length - 1] == '/'; length--)
+        evocloud_url[length - 1] = '\0';
+    evocloud_equipment = config_get_integer("evocloud-equipment", EVOCLOUD_EQUIPMENT_DEFAULT);
+    evocloud_email = config_get_string("evocloud-email", "");
+    evocloud_password = config_get_string("evocloud-password", "");
+    evocloud_interval = config_get_integer("evocloud-interval", EVOCLOUD_INTERVAL_DEFAULT);
+    if (evocloud_interval > 0 && evocloud_interval < EVOCLOUD_INTERVAL_MINIMUM)
+        evocloud_interval = EVOCLOUD_INTERVAL_MINIMUM;
+    snprintf(evocloud_topic_default, sizeof(evocloud_topic_default), "%s/alarms", mqtt_topic);
+    evocloud_topic = config_get_string("evocloud-topic", evocloud_topic_default);
+    evocloud_enabled = *evocloud_email != '\0' && *evocloud_password != '\0' && evocloud_interval > 0;
     return true;
 }
 
@@ -149,13 +273,20 @@ void evoair_close(modbus_t *ctx) {
     modbus_free(ctx);
 }
 
-// a value as JSON: a label for an enum (its number if the unit reports one it doesn't list), a number otherwise
+// a value as JSON: a label for an enum (its number if the unit reports one it doesn't list), true or false for a boolean (its number if
+// neither 0 nor 1), a number otherwise
 void evoair_format(const evoair_register_t *reg, const uint16_t raw, char *text, const size_t size) {
     const int value = (int16_t)raw;
     switch (reg->type) {
     case VALUE_ENUM:
         if (value >= 0 && value < reg->labels_count)
             snprintf(text, size, "\"%s\"", reg->labels[value]);
+        else
+            snprintf(text, size, "%d", value);
+        break;
+    case VALUE_BOOLEAN:
+        if (value == 0 || value == 1)
+            snprintf(text, size, "%s", value == 1 ? "true" : "false");
         else
             snprintf(text, size, "%d", value);
         break;
@@ -201,16 +332,431 @@ bool evoair_publish(const time_t ts) {
         length += snprintf(evoair_message + length, sizeof(evoair_message) - (size_t)length, "}");
     if (length <= 0 || (size_t)length >= sizeof(evoair_message))
         return false;
-    mqtt_send(mqtt_topic, evoair_message, length);
+    mqtt_send(mqtt_topic_state, evoair_message, length);
     if (debug)
-        printf("published '%s': %s\n", mqtt_topic, evoair_message);
+        printf("published '%s': %s\n", mqtt_topic_state, evoair_message);
     return true;
 }
 
-// on the clock: interval 60 = at :00 each minute; a line when the unit stops answering, and when it answers again
+// -----------------------------------------------------------------------------------------------------------------------------------------
+// the cloud's alarms (evocloud): log in (a Django form: its csrfmiddlewaretoken, email, password), read the equipment's Alarms page, log out.
+// Only these pages: never one of the page's links (its "acknowledge"), never the cloud's control API (which sets the unit's fields)
+// -----------------------------------------------------------------------------------------------------------------------------------------
+
+#define EVOCLOUD_LISTED_MAXIMUM 32 // alarms listed at once
+#define EVOCLOUD_OTHERS_MAXIMUM 16 // names not among the kinds: remembered (until a restart), so that each of them clears too
+#define EVOCLOUD_FIELD_MAXIMUM  96
+
+typedef struct {
+    char level[EVOCLOUD_FIELD_MAXIMUM]; // B-Larm, ...
+    char name[EVOCLOUD_FIELD_MAXIMUM];
+    char time[EVOCLOUD_FIELD_MAXIMUM];         // as the cloud shows it (YYYY-MM-DD HH:MM:SS)
+    char acknowledged[EVOCLOUD_FIELD_MAXIMUM]; // when, as the cloud shows it; empty: not acknowledged
+} evocloud_alarm_t;
+
+evocloud_alarm_t evocloud_listed[EVOCLOUD_LISTED_MAXIMUM];
+int evocloud_listed_count = 0;
+char evocloud_others[EVOCLOUD_OTHERS_MAXIMUM][EVOCLOUD_FIELD_MAXIMUM];
+int evocloud_others_count = 0;
+char evocloud_error[256] = "";
+volatile bool *evocloud_running = NULL; // execute()'s: a stop ends a check at once, not after its requests' timeouts
+
+typedef struct {
+    char *data; // always terminated
+    size_t length;
+} evocloud_page_t;
+
+size_t evocloud_write(char *data, size_t size, size_t count, void *context) {
+    evocloud_page_t *page = (evocloud_page_t *)context;
+    const size_t bytes = size * count;
+    if (page->length + bytes > EVOCLOUD_PAGE_MAXIMUM)
+        return 0; // a page this big isn't the one: fail the request
+    char *grown = realloc(page->data, page->length + bytes + 1);
+    if (grown == NULL)
+        return 0;
+    memcpy(grown + page->length, data, bytes);
+    page->data = grown;
+    page->length += bytes;
+    page->data[page->length] = '\0';
+    return bytes;
+}
+
+int evocloud_progress(void *context __attribute__((unused)), curl_off_t download_total __attribute__((unused)), curl_off_t download_now __attribute__((unused)), curl_off_t upload_total __attribute__((unused)),
+                      curl_off_t upload_now __attribute__((unused))) {
+    return evocloud_running != NULL && !*evocloud_running ? 1 : 0;
+}
+
+// a request: a GET, or a POST of form; its page and its HTTP status. false, with evocloud_error, if it can't be made
+bool evocloud_request(CURL *curl, const char *what, const char *url, const char *form, const char *referer, evocloud_page_t *page, long *status) {
+    page->length = 0;
+    page->data[0] = '\0';
+    curl_easy_setopt(curl, CURLOPT_URL, url);
+    if (form != NULL)
+        curl_easy_setopt(curl, CURLOPT_POSTFIELDS, form);
+    else
+        curl_easy_setopt(curl, CURLOPT_HTTPGET, 1L);
+    curl_easy_setopt(curl, CURLOPT_REFERER, referer);
+    const CURLcode result = curl_easy_perform(curl);
+    if (result != CURLE_OK) {
+        snprintf(evocloud_error, sizeof(evocloud_error), "%s: %s", what, curl_easy_strerror(result));
+        return false;
+    }
+    *status = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, status);
+    return true;
+}
+
+// the text of some HTML: its tags dropped, the usual entities decoded, its whitespace collapsed and trimmed
+void html_text(const char *start, const char *end, char *text, const size_t size) {
+    static const struct {
+        const char *entity;
+        char character;
+    } entities[] = { { "&amp;", '&' }, { "&lt;", '<' }, { "&gt;", '>' }, { "&quot;", '"' }, { "&#39;", '\'' }, { "&#x27;", '\'' }, { "&nbsp;", ' ' } };
+    size_t length = 0;
+    bool space = false, tag = false;
+    for (const char *p = start; p < end && *p != '\0'; p++) {
+        char c = *p;
+        if (tag) {
+            if (c == '>')
+                tag = false;
+            continue;
+        }
+        if (c == '<') {
+            tag = true;
+            continue;
+        }
+        if (c == '&')
+            for (size_t i = 0; i < sizeof(entities) / sizeof(entities[0]); i++) {
+                const size_t n = strlen(entities[i].entity);
+                if ((size_t)(end - p) >= n && strncmp(p, entities[i].entity, n) == 0) {
+                    c = entities[i].character;
+                    p += n - 1;
+                    break;
+                }
+            }
+        if (isspace((unsigned char)c)) {
+            space = true;
+            continue;
+        }
+        if (space && length > 0 && length + 1 < size)
+            text[length++] = ' ';
+        space = false;
+        if (length + 1 < size)
+            text[length++] = c;
+    }
+    text[length] = '\0';
+}
+
+bool html_contains(const char *start, const char *end, const char *needle) {
+    const size_t n = strlen(needle);
+    for (const char *p = start; p + n <= end; p++)
+        if (strncmp(p, needle, n) == 0)
+            return true;
+    return false;
+}
+
+// the value of the login form's csrfmiddlewaretoken (Django's, against cross-site posts): value='...' or value="..."
+bool evocloud_token(const char *page, char *token, const size_t size) {
+    const char *name = strstr(page, "csrfmiddlewaretoken");
+    const char *value = name != NULL ? strstr(name, "value=") : NULL;
+    if (value == NULL || value - name > 64)
+        return false;
+    const char quote = value[6];
+    if (quote != '\'' && quote != '"')
+        return false;
+    const char *start = value + 7, *end = strchr(start, quote);
+    if (end == NULL || end == start || (size_t)(end - start) >= size)
+        return false;
+    memcpy(token, start, (size_t)(end - start));
+    token[end - start] = '\0';
+    return true;
+}
+
+// the alarm list: the table under its "Alarm #" heading, a row an alarm - a marker, its number, level, name, time, and the time it was
+// acknowledged or the link to acknowledge it. With none, the page has no table: then the Alarms tab must show no count (it shows one,
+// <span class="label ...">N</span>, while any are listed) - a page that's changed isn't taken for "no alarms". true, with evocloud_listed
+bool evocloud_parse(const char *page) {
+    if (strstr(page, "/logout/") == NULL) {
+        snprintf(evocloud_error, sizeof(evocloud_error), "alarms page: not logged in");
+        return false;
+    }
+    char tab[96];
+    snprintf(tab, sizeof(tab), "/equipment/alarms/%d/\">", evocloud_equipment);
+    const char *tab_start = strstr(page, tab), *tab_end = tab_start != NULL ? strstr(tab_start, "</a>") : NULL;
+    if (tab_end == NULL) {
+        snprintf(evocloud_error, sizeof(evocloud_error), "alarms page: no Alarms tab");
+        return false;
+    }
+    int tab_count = 0;
+    const char *label = strstr(tab_start, "<span");
+    if (label != NULL && label < tab_end && (label = strchr(label, '>')) != NULL && label < tab_end)
+        tab_count = atoi(label + 1);
+    const char *heading = strstr(page, "Alarm #");
+    const char *end = heading != NULL ? strstr(heading, "</table>") : NULL;
+    if (end == NULL) {
+        evocloud_listed_count = 0;
+        if (tab_count == 0)
+            return true; // none
+        snprintf(evocloud_error, sizeof(evocloud_error), "alarms page: no alarm table, but its tab says %d", tab_count);
+        return false;
+    }
+    evocloud_listed_count = 0;
+    for (const char *row = strstr(heading, "<tr"); row != NULL && row < end && evocloud_listed_count < EVOCLOUD_LISTED_MAXIMUM; row = strstr(row + 3, "<tr")) {
+        const char *row_end = strstr(row, "</tr>");
+        if (row_end == NULL || row_end > end)
+            row_end = end;
+        char cells[6][EVOCLOUD_FIELD_MAXIMUM];
+        int cells_count = 0;
+        bool acknowledgeable = false;
+        for (const char *cell = strstr(row, "<td"); cell != NULL && cell < row_end && cells_count < 6; cell = strstr(cell + 3, "<td")) {
+            const char *content = strchr(cell, '>');
+            if (content == NULL || content >= row_end)
+                break;
+            const char *content_end = strstr(content, "</td>");
+            if (content_end == NULL || content_end > row_end)
+                content_end = row_end;
+            if (cells_count == 5)
+                acknowledgeable = html_contains(content, content_end, "acknowledge=");
+            html_text(content + 1, content_end, cells[cells_count], sizeof(cells[0]));
+            cells_count++;
+        }
+        if (cells_count >= 5 && cells[3][0] != '\0') { // not the heading's row (th)
+            evocloud_alarm_t *alarm = &evocloud_listed[evocloud_listed_count++];
+            snprintf(alarm->level, sizeof(alarm->level), "%s", cells[2]);
+            snprintf(alarm->name, sizeof(alarm->name), "%s", cells[3]);
+            snprintf(alarm->time, sizeof(alarm->time), "%s", cells[4]);
+            snprintf(alarm->acknowledged, sizeof(alarm->acknowledged), "%s", cells_count > 5 && !acknowledgeable ? cells[5] : "");
+        }
+    }
+    return true;
+}
+
+// a check: log in, read the alarm list, log out. true with the list in evocloud_listed; false with evocloud_error
+bool evocloud_fetch(void) {
+    bool fetched = false;
+    evocloud_page_t page = { calloc(1, 1), 0 };
+    CURL *curl = curl_easy_init();
+    do {
+        if (curl == NULL || page.data == NULL) {
+            snprintf(evocloud_error, sizeof(evocloud_error), "can't make a request");
+            break;
+        }
+        struct curl_blob ca = { .data = evocloud_ca, .len = sizeof(evocloud_ca) - 1, .flags = CURL_BLOB_NOCOPY };
+        curl_easy_setopt(curl, CURLOPT_CAINFO_BLOB, &ca);
+        curl_easy_setopt(curl, CURLOPT_CAPATH, EVOCLOUD_CA_PATH);
+        curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "https");
+        curl_easy_setopt(curl, CURLOPT_COOKIEFILE, ""); // the cookies in memory: the session, for this check only
+        curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
+        curl_easy_setopt(curl, CURLOPT_USERAGENT, "evoaira100sg3tomqtt");
+        curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
+        curl_easy_setopt(curl, CURLOPT_TIMEOUT, (long)EVOCLOUD_TIMEOUT);
+        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, evocloud_write);
+        curl_easy_setopt(curl, CURLOPT_WRITEDATA, (void *)&page);
+        curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, evocloud_progress);
+        long status = 0;
+        char login_url[320], token[256], form[1024];
+        snprintf(login_url, sizeof(login_url), "%s/login/", evocloud_url);
+        if (!evocloud_request(curl, "login page", login_url, NULL, NULL, &page, &status))
+            break;
+        if (status != 200 || !evocloud_token(page.data, token, sizeof(token))) {
+            snprintf(evocloud_error, sizeof(evocloud_error), "login page: HTTP %ld%s", status, status == 200 ? ", no form token" : "");
+            break;
+        }
+        char *email = curl_easy_escape(curl, evocloud_email, 0), *password = curl_easy_escape(curl, evocloud_password, 0), *token_escaped = curl_easy_escape(curl, token, 0);
+        int length = -1;
+        if (email != NULL && password != NULL && token_escaped != NULL)
+            length = snprintf(form, sizeof(form), "csrfmiddlewaretoken=%s&email=%s&password=%s", token_escaped, email, password);
+        if (password != NULL)
+            explicit_bzero(password, strlen(password));
+        curl_free(email);
+        curl_free(password);
+        curl_free(token_escaped);
+        if (length < 0 || (size_t)length >= sizeof(form)) {
+            explicit_bzero(form, sizeof(form));
+            snprintf(evocloud_error, sizeof(evocloud_error), "login: can't make the form");
+            break;
+        }
+        const bool posted = evocloud_request(curl, "login", login_url, form, login_url, &page, &status);
+        explicit_bzero(form, sizeof(form));
+        if (!posted)
+            break;
+        char *redirect = NULL;
+        curl_easy_getinfo(curl, CURLINFO_REDIRECT_URL, &redirect);
+        if ((status != 302 && status != 303) || redirect == NULL || strstr(redirect, "/login") != NULL) {
+            snprintf(evocloud_error, sizeof(evocloud_error), "login refused (HTTP %ld)", status);
+            break;
+        }
+        char url[320];
+        snprintf(url, sizeof(url), "%s/equipment/alarms/%d/", evocloud_url, evocloud_equipment);
+        if (evocloud_request(curl, "alarms page", url, NULL, NULL, &page, &status)) {
+            if (status != 200)
+                snprintf(evocloud_error, sizeof(evocloud_error), "alarms page: HTTP %ld", status);
+            else
+                fetched = evocloud_parse(page.data);
+        }
+        snprintf(url, sizeof(url), "%s/logout/", evocloud_url);
+        evocloud_request(curl, "logout", url, NULL, NULL, &page, &status); // whatever it says: the check is done
+    } while (false);
+    if (curl != NULL)
+        curl_easy_cleanup(curl);
+    free(page.data);
+    return fetched;
+}
+
+typedef struct {
+    char *data;
+    size_t size, length; // length >= size: it didn't fit
+} text_t;
+
+void text_add(text_t *text, const char *format, ...) __attribute__((format(printf, 2, 3)));
+void text_add(text_t *text, const char *format, ...) {
+    if (text->length >= text->size)
+        return;
+    va_list args;
+    va_start(args, format);
+    const int n = vsnprintf(text->data + text->length, text->size - text->length, format, args);
+    va_end(args);
+    text->length = n < 0 ? text->size : text->length + (size_t)n;
+}
+
+void text_add_string(text_t *text, const char *string) {
+    text_add(text, "\"");
+    for (const unsigned char *p = (const unsigned char *)string; *p != '\0'; p++)
+        if (*p == '"' || *p == '\\')
+            text_add(text, "\\%c", *p);
+        else if (*p < 0x20)
+            text_add(text, "\\u%04x", *p);
+        else
+            text_add(text, "%c", *p);
+    text_add(text, "\"");
+}
+
+const evocloud_alarm_t *evocloud_find(const char *name) {
+    for (int i = 0; i < evocloud_listed_count; i++)
+        if (strcasecmp(evocloud_listed[i].name, name) == 0)
+            return &evocloud_listed[i];
+    return NULL;
+}
+
+bool evocloud_known(const char *name) {
+    for (int i = 0; i < EVOCLOUD_KINDS_COUNT; i++)
+        if (strcasecmp(evocloud_kinds[i].name, name) == 0)
+            return true;
+    for (int i = 0; i < evocloud_others_count; i++)
+        if (strcasecmp(evocloud_others[i], name) == 0)
+            return true;
+    return false;
+}
+
+// an alarm: its id (null: not among the kinds), its name, active (listed), and - listed - its level, time, and when acknowledged (or null)
+void evocloud_add_alarm(text_t *text, const int id, const char *name, bool *first) {
+    const evocloud_alarm_t *alarm = evocloud_find(name);
+    text_add(text, "%s{\"id\":", *first ? "" : ",");
+    *first = false;
+    if (id > 0)
+        text_add(text, "%d", id);
+    else
+        text_add(text, "null");
+    text_add(text, ",\"name\":");
+    text_add_string(text, name);
+    text_add(text, ",\"active\":%s", alarm != NULL ? "true" : "false");
+    if (alarm != NULL) {
+        text_add(text, ",\"level\":");
+        text_add_string(text, alarm->level);
+        text_add(text, ",\"time\":");
+        text_add_string(text, alarm->time);
+        text_add(text, ",\"acknowledged\":");
+        if (alarm->acknowledged[0] != '\0')
+            text_add_string(text, alarm->acknowledged);
+        else
+            text_add(text, "null");
+    }
+    text_add(text, "}");
+}
+
+char evocloud_message[8192];
+
+// {"ts", "ok": true, "active": how many are listed, "alarms": [each kind, then each other name seen]} or {"ts", "ok": false, "error"}
+void evocloud_publish(const time_t ts, const bool ok) {
+    text_t text = { evocloud_message, sizeof(evocloud_message), 0 };
+    text_add(&text, "{\"ts\":%lld,\"ok\":%s", (long long)ts, ok ? "true" : "false");
+    if (ok) {
+        text_add(&text, ",\"active\":%d,\"alarms\":[", evocloud_listed_count);
+        bool first = true;
+        for (int i = 0; i < EVOCLOUD_KINDS_COUNT; i++)
+            evocloud_add_alarm(&text, evocloud_kinds[i].id, evocloud_kinds[i].name, &first);
+        for (int i = 0; i < evocloud_others_count; i++)
+            evocloud_add_alarm(&text, 0, evocloud_others[i], &first);
+        text_add(&text, "]");
+    } else {
+        text_add(&text, ",\"error\":");
+        text_add_string(&text, evocloud_error);
+    }
+    text_add(&text, "}");
+    if (text.length >= text.size) {
+        fprintf(stderr, "evocloud: the alarms' message is longer than %zu, not published\n", sizeof(evocloud_message));
+        return;
+    }
+    mqtt_send_with(evocloud_topic, evocloud_message, (int)text.length, EVOCLOUD_QOS, EVOCLOUD_RETAIN);
+    if (debug)
+        printf("published '%s': %s\n", evocloud_topic, evocloud_message);
+}
+
+// for the journal: each listed alarm, or none
+void evocloud_summarise(char *summary, const size_t size) {
+    text_t text = { summary, size, 0 };
+    summary[0] = '\0';
+    if (evocloud_listed_count == 0)
+        text_add(&text, "none");
+    for (int i = 0; i < evocloud_listed_count; i++) {
+        const evocloud_alarm_t *alarm = &evocloud_listed[i];
+        text_add(&text, "%s%s (%s, %s, %s%s)", i > 0 ? "; " : "", alarm->name, alarm->level, alarm->time, alarm->acknowledged[0] != '\0' ? "acknowledged " : "not acknowledged", alarm->acknowledged);
+    }
+}
+
+char evocloud_summary_last[1024] = "";
+bool evocloud_failing = false;
+
+// a line when the alarms change, when a check fails, and when one succeeds again
+void evocloud_check(const time_t ts) {
+    const bool fetched = evocloud_fetch();
+    if (evocloud_running != NULL && !*evocloud_running)
+        return; // stopped during it: no verdict
+    if (!fetched) {
+        evocloud_publish(ts, false);
+        if (!evocloud_failing)
+            fprintf(stderr, "evocloud: can't check the alarms (%s), will try again at the next check\n", evocloud_error);
+        evocloud_failing = true;
+        return;
+    }
+    for (int i = 0; i < evocloud_listed_count; i++)
+        if (!evocloud_known(evocloud_listed[i].name) && evocloud_others_count < EVOCLOUD_OTHERS_MAXIMUM)
+            snprintf(evocloud_others[evocloud_others_count++], sizeof(evocloud_others[0]), "%s", evocloud_listed[i].name);
+    evocloud_publish(ts, true);
+    char summary[sizeof(evocloud_summary_last)];
+    evocloud_summarise(summary, sizeof(summary));
+    if (evocloud_failing)
+        printf("evocloud: the alarms can be checked again\n");
+    if (evocloud_failing || strcmp(summary, evocloud_summary_last) != 0)
+        printf("evocloud: alarms: %s\n", summary);
+    memcpy(evocloud_summary_last, summary, sizeof(evocloud_summary_last));
+    evocloud_failing = false;
+}
+
+// -----------------------------------------------------------------------------------------------------------------------------------------
+// -----------------------------------------------------------------------------------------------------------------------------------------
+
+// on the clock: interval 60 = at :00 each minute; a line when the unit stops answering, and when it answers again. The cloud's alarms
+// after the first read, then on their own clock (evocloud-interval 10800: 00:00, 03:00, ... UTC), each after that minute's read
 void execute(volatile bool *running) {
-    printf("executing (host='%s', port=%d, unit=%d, interval=%d seconds, topic='%s')\n", evoair_host, evoair_port, evoair_unit, interval, mqtt_topic);
-    time_t failing_since = 0;
+    printf("executing (host='%s', port=%d, unit=%d, interval=%d seconds, topic='%s')\n", evoair_host, evoair_port, evoair_unit, interval, mqtt_topic_state);
+    if (evocloud_enabled)
+        printf("evocloud: the alarms every %d seconds (%s, equipment %d), topic='%s'\n", evocloud_interval, evocloud_url, evocloud_equipment, evocloud_topic);
+    else
+        printf("evocloud: the alarms aren't checked (no evocloud-email and evocloud-password, or evocloud-interval 0)\n");
+    evocloud_running = running;
+    time_t failing_since = 0, evocloud_next = 0;
     while (*running) {
         const time_t now = time(NULL), next = (now / interval + 1) * interval;
         while (*running && time(NULL) < next)
@@ -224,6 +770,10 @@ void execute(volatile bool *running) {
         } else if (failing_since == 0) {
             fprintf(stderr, "evoair: can't be read (%s:%d: %s), will retry every %d seconds\n", evoair_host, evoair_port, evoair_error, interval);
             failing_since = next;
+        }
+        if (evocloud_enabled && *running && time(NULL) >= evocloud_next) {
+            evocloud_check(time(NULL));
+            evocloud_next = (time(NULL) / evocloud_interval + 1) * evocloud_interval;
         }
     }
 }
@@ -249,12 +799,18 @@ int main(int argc, const char **argv) {
         fprintf(stderr, "failed to load config\n");
         return EXIT_FAILURE;
     }
+    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
+        fprintf(stderr, "failed to start curl\n");
+        return EXIT_FAILURE;
+    }
     if (!mqtt_begin(&mqtt_config)) {
         fprintf(stderr, "failed to connect mqtt\n");
+        curl_global_cleanup();
         return EXIT_FAILURE;
     }
     execute(&running);
     mqtt_end();
+    curl_global_cleanup();
     printf("stopped\n");
     return EXIT_SUCCESS;
 }

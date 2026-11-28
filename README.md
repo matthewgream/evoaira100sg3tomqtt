@@ -2,7 +2,9 @@
 
 EvoAir A100S G3 to MQTT. Reads the live values of an Acetec EvoAir A100S G3 ventilation unit (heat recovery,
 with its own Modbus TCP interface) every interval, and publishes them to an MQTT broker as one JSON object: the
-operating mode, the supply, exhaust and outdoor air temperatures, and the supply and exhaust fan capacities.
+operating mode, the supply, exhaust and outdoor air temperatures, the supply and exhaust fan capacities, and whether
+its ECO and winter functions are enabled. And, every few hours, its alarms, which it reports only to Acetec's cloud
+(evocloud): it logs in there, reads the alarm list, and publishes it (see [The cloud's alarms](#the-clouds-alarms)).
 
 One of a small family of single-binary *tomqtt daemons (gqgmctomqtt, rtsptomqtt, p1metertomqtt, ...) that share a
 common structure and config convention.
@@ -15,18 +17,20 @@ common structure and config convention.
 ## What it does
 
 Every `interval` seconds, on the clock (60: at :00 each minute), it connects to the unit, reads its live values one
-register at a time, disconnects, and publishes them to `mqtt-topic`. Not retained. A value whose read fails is
+register at a time, disconnects, and publishes them to `<mqtt-topic>/state` (`evoair/state`; `evoair` until
+2026-11-28 19:04). Not retained. A value whose read fails is
 `null`; if the unit can't be reached (or three reads in a row fail) nothing is published that time. A line is logged
 when the unit stops answering, and when it answers again; with `debug=true`, each message.
 
-Read-only: nothing is ever written to the unit.
+Read-only: nothing is ever written to the unit, nor set or acknowledged in the cloud.
 
 ## The registers
 
 The unit's properties are numbered in its web interface (property id); the property id is the 0-based Modbus
 holding register (FC 03), slave/unit id 1 (see [`modbus/README.md`](modbus/README.md)). Its settings are mapped in
 [`modbus/registers.csv`](modbus/registers.csv); its live values are its `Measure.*` properties, 1100–1208, listed with
-their units and labels in the saved cloud data-log page, [`modbus/datalog.html`](modbus/datalog.html). The ones published:
+their units and labels in the saved cloud data-log page, [`modbus/datalog.html`](modbus/datalog.html). The ones published,
+and two of its settings:
 
 | member | register | property | value |
 |---|---|---|---|
@@ -37,6 +41,13 @@ their units and labels in the saved cloud data-log page, [`modbus/datalog.html`]
 | `temperature_outdoor` | 1112 | `Measure.temp.ul` (Uteluft) | °C, signed, register ×10 |
 | `capacity_supply` | 1150 | `Measure.fan.tl_perc` | % |
 | `capacity_exhaust` | 1160 | `Measure.fan.fl_perc` | % |
+| `eco_mode_enabled` | 400 | `Functions.ECO.Mode` (ECO Mode) | `true` / `false` (a setting) |
+| `winter_mode_enabled` | 455 | `Functions.WinterOperation.Mode` (Winter Mode) | `true` / `false` (a setting) |
+
+`eco_mode_enabled` and `winter_mode_enabled` are configuration, not state: profiles that drive what the unit does
+(ECO with its ECO Temperature, 401; winter with its start temperature and fan offsets, 456-459), not a statement that
+it's doing it now - `mode_extra` says that, e.g. `Winter Mode`. Turning winter mode on (2026-11-28) showed nowhere in
+the cloud's status. What exactly they do isn't clear from Acetec's documentation: one for the installers.
 
 `mode`: Standby, Stop, Economy, Comfort, Forced, Overpressure Time, Forced Time, External Fire, External Stop,
 External Economy, External Comfort, External Forced, External 1, External 2, Timer Off, Timer Economy, Timer Comfort,
@@ -50,11 +61,46 @@ A value the unit reports outside these lists is published as its number.
 Reads are one register at a time on purpose: the unit fails a block read that spans an address it doesn't implement
 (Modbus exception 2, *Illegal data address*).
 
+## The cloud's alarms
+
+The unit's alarms (its alarm settings number them, `Alarm_settings.*`, ids 1-23, each with a class A/B/C and a delay)
+aren't in any Modbus register known: the unit reports them to Acetec's cloud, which lists them on the equipment's
+*Alarms* page. So every `evocloud-interval` (10800: 3 h, on the clock from 00:00 UTC; and once at start), after that
+minute's read, the daemon:
+
+1. gets `<evocloud-url>/login/` for its form's `csrfmiddlewaretoken`, and posts it with `evocloud-email` and
+   `evocloud-password` (a 302 away from the login page is in);
+2. gets `<evocloud-url>/equipment/alarms/<evocloud-equipment>/` and reads its table: a row an alarm, with its number,
+   level (`A-Larm`, `B-Larm`, ...), name, time and either the time it was acknowledged or a link to acknowledge it.
+   With none listed the page has no table, and its *Alarms* tab no count (`Alarms <span class="label ...">N</span>`
+   while any are): no table with no count is "none"; no table with a count is an error, so a changed page isn't
+   taken for "none";
+3. gets `<evocloud-url>/logout/`.
+
+Only those pages: never one of the page's links (its *Acknowledge*), never the cloud's control API. Cookies are held in
+memory for the one check. evocloud.acetec.se sends its certificate without the intermediate that issued it (Certum DV
+TLS G2 R39 CA; browsers fetch it themselves), so the daemon carries that one, trusted along with the system's roots
+(`/etc/ssl/certs`) - verification stays on.
+
+Published, retained (QoS 1), to `evocloud-topic` (`<mqtt-topic>/alarms`): every kind of alarm, `active` or not, so each
+one clears on its own - a name the cloud lists that isn't among the kinds is added (remembered until a restart).
+
+```
+evoair/alarms {"ts":1795888500,"ok":true,"active":1,"alarms":[{"id":1,"name":"Communication Disp.","active":false},
+  ...,{"id":6,"name":"Fan Exhaust Air","active":true,"level":"B-Larm","time":"2026-11-28 21:14:18","acknowledged":null},
+  ...,{"id":23,"name":"Communication Stepp.","active":false}]}
+```
+
+`time` and `acknowledged` are as the cloud shows them (the unit's clock: about 2.5 h fast in 2026-11). A check that
+fails publishes `{"ts":...,"ok":false,"error":"login refused (HTTP 200)"}` instead. A line is logged when the alarms
+change, when a check fails, and when one succeeds again. Off without a login (`evocloud-email`, `evocloud-password`)
+or with `evocloud-interval` 0; at least 600 seconds apart.
+
 ## Build
 
-Single C source (`evoaira100sg3tomqtt.c`) with headers in `include/`; libmosquitto and libmodbus.
+Single C source (`evoaira100sg3tomqtt.c`) with headers in `include/`; libmosquitto, libmodbus and libcurl.
 
-    make install-dev        # the build dependencies (libmosquitto-dev, libmodbus-dev)
+    make install-dev        # the build dependencies (libmosquitto-dev, libmodbus-dev, libcurl4-openssl-dev)
     make                    # native build
     make armhf              # cross-compile for 32-bit ARM (armhf)
     make format             # clang-format the source
@@ -64,10 +110,11 @@ Single C source (`evoaira100sg3tomqtt.c`) with headers in `include/`; libmosquit
 ## Install
 
 **Host-specific config convention:** the Makefile installs `evoaira100sg3tomqtt.<hostname>.cfg` if it exists,
-otherwise falls back to the generic `evoaira100sg3tomqtt.cfg`.
+otherwise falls back to the generic `evoaira100sg3tomqtt.cfg`. A host's config holds the evocloud login, so it isn't
+committed (`evoaira100sg3tomqtt.*.cfg` is git-ignored), and it's installed 600.
 
     make install            # binary -> /usr/local/bin/evoaira100sg3tomqtt
-                            # config -> /etc/default/evoaira100sg3tomqtt
+                            # config -> /etc/default/evoaira100sg3tomqtt (600)
                             # unit   -> evoaira100sg3tomqtt.service (enabled, started)
     make restart
 
@@ -80,20 +127,28 @@ Every setting is a config-file `key=value` **and** an equivalent `--key value` c
 |---|---|---|
 | `mqtt-server` | `mqtt://localhost` | broker URL |
 | `mqtt-client` | `evoaira100sg3tomqtt` | client id (prefix) |
-| `mqtt-topic` | `evoair` | topic to publish to |
+| `mqtt-topic` | `evoair` | the topics' base: `<mqtt-topic>/state`, `<mqtt-topic>/alarms` |
 | `evoair-host` | `evoair.local` | the unit: a name (resolved each time, so an mDNS name that follows it works) or an IP |
 | `evoair-port` | `502` | its Modbus TCP port |
 | `evoair-unit` | `1` | its Modbus unit (slave) id |
 | `interval` | `60` | seconds between reads |
+| `evocloud-url` | `https://evocloud.acetec.se/evocloud` | Acetec's cloud |
+| `evocloud-equipment` | `288` | the unit's equipment id there (in its pages' URLs) |
+| `evocloud-email` | (none) | the cloud login; without it, no alarm checks |
+| `evocloud-password` | (none) | its password (in the startup line only as `(set)`) |
+| `evocloud-interval` | `10800` | seconds between alarm checks (0: none; at least 600) |
+| `evocloud-topic` | `<mqtt-topic>/alarms` | topic for the alarms (retained) |
 | `debug` | `false` | each message, and each failed read |
 
 ## Output (MQTT)
 
 ```
-$ mosquitto_sub -v -t 'evoair'
-evoair {"ts":1795543230,"mode":"Forced","mode_extra":"Off","temperature_supply":5.2,"temperature_exhaust":12.4,
-  "temperature_outdoor":-2.0,"capacity_supply":90,"capacity_exhaust":83}
+$ mosquitto_sub -v -t 'evoair/#'
+evoair/state {"ts":1795888500,"mode":"Economy","mode_extra":"Off","temperature_supply":13.9,"temperature_exhaust":11.6,
+  "temperature_outdoor":1.7,"capacity_supply":27,"capacity_exhaust":25,"eco_mode_enabled":true,"winter_mode_enabled":true}
 ```
+
+and the alarms, above.
 
 ## License
 

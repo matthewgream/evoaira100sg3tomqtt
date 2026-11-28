@@ -1,5 +1,5 @@
 #
-# sudo apt install libmosquitto-dev libmodbus-dev
+# sudo apt install libmosquitto-dev libmodbus-dev libcurl4-openssl-dev
 #
 
 CC=gcc
@@ -15,7 +15,7 @@ CFLAGS_OPT_STRICT=\
     -Wswitch-enum -Wundef -Wunreachable-code -Wunused \
     -Wwrite-strings -Wno-stringop-truncation
 CFLAGS=$(CFLAGS_INCLUDE) $(CFLAGS_OPT_COMMON) $(CFLAGS_OPT_STRICT)
-LDFLAGS=-lmosquitto -lmodbus
+LDFLAGS=-lmosquitto -lmodbus -lcurl
 SOURCES=include/mqtt_linux.h include/config_linux.h
 TARGET = evoaira100sg3tomqtt
 HOSTNAME = $(shell hostname)
@@ -32,7 +32,7 @@ format:
 	clang-format-19 -i $(TARGET).c include/*.h
 test: $(TARGET)
 	./$(TARGET) --config $(CFG_SRC) --debug true
-DEV_PACKAGES=libmosquitto-dev libmodbus-dev
+DEV_PACKAGES=libmosquitto-dev libmodbus-dev libcurl4-openssl-dev
 DEV_PACKAGES_ARMHF=$(addsuffix :armhf,$(DEV_PACKAGES))
 install-dev:
 	apt install -y $(DEV_PACKAGES)
@@ -71,9 +71,10 @@ define install_systemd_service
 endef
 install_systemd_service: $(TARGET).service
 	$(call install_systemd_service,$(TARGET),$(TARGET))
+# 600: the host's config holds the evocloud login
 install_default: $(CFG_SRC)
 	@echo "installing config from $(CFG_SRC)"
-	cp $(CFG_SRC) $(DEFAULT_DIR)/$(TARGET)
+	install -m 600 $(CFG_SRC) $(DEFAULT_DIR)/$(TARGET)
 install_target: $(TARGET)
 	$(call stop_systemd_service,$(TARGET))
 	cp $(TARGET) $(TARGET_DIR)/$(TARGET)
