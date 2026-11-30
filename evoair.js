@@ -6,13 +6,18 @@
 //   evoair [status]                        the bridge, the unit's Modbus, the cloud's alarm checks, the unit
 //   evoair state                           its values (evoair/state) and alarms (evoair/alarms)
 //   evoair alarms [--all]                  the alarms the cloud lists (--all: every kind, active or not)
-//   evoair modbus list [filter]            the register map (modbus/registers.json: the unit's settings) - no device access
-//   evoair modbus read <register…>         registers by address, name, name.* or group:<group>, through the bridge (--input: FC 04)
-//   evoair modbus write <register> <value> a holding register: a number (in the map's units), or an enum's label (On, Off, …)
-//   evoair cloud check                     have the bridge check the cloud's alarms now
+//   evoair mode [mode]                     its operating mode: as it is, or set (Stop, Economy, Comfort, Forced)
+//   evoair eco [on|off]                    its ECO function: as it is, or on or off (econ too)
+//   evoair winter [on|off]                 its winter function: as it is, or on or off
+//   evoair modbus-list [filter]            the register map (modbus/registers.json: the unit's settings) - no device access
+//   evoair modbus-read <register…>         registers by address, name, name.* or group:<group>, through the bridge (--input: FC 04)
+//   evoair modbus-write <register> <value> a holding register: a number (in the map's units), or an enum's label (On, Off, …)
+//   evoair cloud-check                     have the bridge check the cloud's alarms now
 //
-// The unit is read and written only by the bridge, on its one connection (the unit copes badly with more than one), between its
-// readings. A write is checked against the map (its range, its labels) - --force writes it anyway, or a register the map doesn't have.
+// Each command that asks the bridge has its op's name (describe lists them). The unit is read and written only by the bridge, on its
+// one connection (the unit copes badly with more than one), between its readings. mode, eco and winter are the bridge's own: it writes
+// the setting, reads it back, and publishes the values afresh. A modbus-write is checked against the map (its range, its labels) -
+// --force writes it anyway, or a register the map doesn't have.
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
 'use strict';
@@ -94,7 +99,7 @@ function resolve(spec) {
     if (spec.startsWith('group:')) found = registers.filter((r) => r.group?.toLowerCase() === spec.slice(6).toLowerCase());
     else if (spec.endsWith('*')) found = registers.filter((r) => r.name?.toLowerCase().startsWith(spec.slice(0, -1).toLowerCase()));
     else found = registers.filter((r) => r.name?.toLowerCase() === spec.toLowerCase());
-    if (!found.length) throw new Error(`no register '${spec}' in the map (modbus list ${spec.replace(/\*$/, '')})`);
+    if (!found.length) throw new Error(`no register '${spec}' in the map (modbus-list ${spec.replace(/\*$/, '')})`);
     return found.map((r) => r.address).sort((a, b) => a - b);
 }
 
@@ -172,11 +177,56 @@ function showState(ctx, { state, alarms }) {
 }
 
 async function readRegisters(ctx, specs, flags) {
-    if (!specs.length) throw new Error('modbus read: which registers? (an address, a name, Fan.*, group:Fan)');
+    if (!specs.length) throw new Error('modbus-read: which registers? (an address, a name, Fan.*, group:Fan)');
     const addresses = [...new Set(specs.flatMap(resolve))];
-    if (addresses.length > 256) throw new Error(`modbus read: ${addresses.length} registers - 256 at a time`);
+    if (addresses.length > 256) throw new Error(`modbus-read: ${addresses.length} registers - 256 at a time`);
     const result = await ctx.request(PREFIX, 'modbus-read', { registers: addresses, ...(flags.input ? { input: true } : {}) }, { timeout: 10000 + addresses.length * 2000 });
     return result;
+}
+
+// a write's read back: the same, different, or not read
+function readback(ctx, register, result) {
+    if (result.readback_error) return ctx.level('warn', `can't read it back: ${result.readback_error}`);
+    return result.readback === result.value ? ctx.level('ok', 'read back the same') : ctx.level('bad', `read back ${present(register, result.readback)}`);
+}
+
+// the settings by name (the bridge's mode, eco, winter): without a value, as evoair/state has it; with one, set by the bridge, which reads
+// it back and publishes the values afresh
+const SETTING_TIMEOUT = 30000; // the write, its read back, then the values (the unit's slow to answer at times)
+const SETTABLE_MODES = ['Stop', 'Economy', 'Comfort', 'Forced'];
+const ON_OFF = { on: true, off: false, true: true, false: false, 1: true, 0: false };
+const modeText = (s) => `${s.mode}${s.mode_extra && s.mode_extra !== 'Off' ? ` (${s.mode_extra})` : ''}`;
+
+function setting(op, { help, usage, aliases, value, describe }) {
+    return {
+        help,
+        usage,
+        aliases,
+        write: (words) => words.length > 0,
+        run: async (ctx, words) => {
+            if (!words.length) return { state: (await ctx.retained(`${PREFIX}/state`)) ?? null };
+            return ctx.request(PREFIX, op, value(words.join(' ')), { timeout: SETTING_TIMEOUT });
+        },
+        show: (ctx, r) => {
+            const { C, fmt } = ctx;
+            if (r.register === undefined) {
+                if (!r.state) return ctx.print(`${op}: no evoair/state retained`);
+                return ctx.print(`${op}: ${describe(r.state)}  ${C.dim}(evoair/state, ${fmt.since(r.state.ts)})${C.reset}`);
+            }
+            const register = map().get(r.register);
+            ctx.print(`${op}: set ${r.mode ?? (r.on ? 'on' : 'off')} - ${r.register} ${register?.name || ''}, ${readback(ctx, register, r)}`);
+            if (r.state) ctx.print(`  the unit now: ${modeText(r.state)}, ECO ${r.state.eco_mode_enabled ? 'on' : 'off'}, winter ${r.state.winter_mode_enabled ? 'on' : 'off'}, fans ${r.state.capacity_supply}/${r.state.capacity_exhaust} %`);
+            else if (r.state_error) ctx.print(`  ${ctx.level('warn', `the values not read afresh: ${r.state_error}`)}`);
+        },
+    };
+}
+
+function onOff(op) {
+    return (text) => {
+        const on = ON_OFF[text.toLowerCase()];
+        if (on === undefined) throw new Error(`${op}: on or off (not '${text}')`);
+        return { on };
+    };
 }
 
 function showRegisters(ctx, result) {
@@ -199,7 +249,7 @@ module.exports = {
     topics: [`${PREFIX}/#`],
     status,
     commands: {
-        state: {
+        'state': {
             help: 'its values and its alarms',
             run: async (ctx) => {
                 const t = await ctx.snapshot([`${PREFIX}/state`, `${PREFIX}/alarms`]);
@@ -207,7 +257,7 @@ module.exports = {
             },
             show: showState,
         },
-        alarms: {
+        'alarms': {
             help: 'the alarms the cloud lists (--all: every kind)',
             usage: '[--all]',
             run: async (ctx) => (await ctx.retained(`${PREFIX}/alarms`)) ?? null,
@@ -222,74 +272,73 @@ module.exports = {
                 ctx.table([{ title: 'id', align: 'right' }, { title: '' }, { title: 'alarm' }, { title: 'level' }, { title: 'time (the unit)' }, { title: 'acknowledged' }], rows);
             },
         },
-        modbus: {
-            help: "the unit's registers",
-            commands: {
-                list: {
-                    help: 'the register map (no device access)',
-                    usage: '[filter]',
-                    run: async (_, [filter]) => [...map().values()].filter((r) => !filter || `${r.address} ${r.name} ${r.label} ${r.group}`.toLowerCase().includes(filter.toLowerCase())).sort((a, b) => a.address - b.address),
-                    show: (ctx, registers) =>
-                        ctx.table(
-                            [{ title: 'register', align: 'right' }, { title: 'name' }, { title: 'label' }, { title: 'values' }],
-                            registers.map((r) => [
-                                String(r.address),
-                                r.name,
-                                r.label,
-                                r.enum.length
-                                    ? r.enum.map((e) => `${e.value}=${e.label}`).join(' ')
-                                    : `${r.min ?? ''}${r.min != null || r.max != null ? '..' : ''}${r.max ?? ''}${r.unit ? ' ' + r.unit : ''}${r.scale !== 1 ? ` (x${r.scale})` : ''}`,
-                            ])
-                        ),
-                },
-                read: { help: 'read registers through the bridge (--input: FC 04)', usage: '<register…> [--input]', run: readRegisters, show: showRegisters },
-                write: {
-                    help: 'write a holding register (FC 06), and read it back',
-                    usage: '<register> <value> [--force]',
-                    write: true,
-                    run: async (ctx, [spec, text], flags) => {
-                        if (spec === undefined || text === undefined) throw new Error('modbus write <register> <value>');
-                        const addresses = resolve(spec);
-                        if (addresses.length !== 1) throw new Error(`modbus write: '${spec}' is ${addresses.length} registers - one at a time`);
-                        const address = addresses[0],
-                            r = map().get(address);
-                        let raw;
-                        const label = r?.enum?.find((e) => e.label.toLowerCase() === String(text).toLowerCase());
-                        if (label) raw = label.value;
-                        else {
-                            const value = Number(text);
-                            if (!Number.isFinite(value)) throw new Error(`modbus write: '${text}' isn't a number${r?.enum?.length ? ` or one of ${r.enum.map((e) => e.label).join(', ')}` : ''}`);
-                            if (r && !flags.force) {
-                                if (r.min != null && value < r.min) throw new Error(`modbus write: ${r.name}: at least ${r.min} (--force to write it anyway)`);
-                                if (r.max != null && value > r.max) throw new Error(`modbus write: ${r.name}: at most ${r.max} (--force to write it anyway)`);
-                                if (r.enum?.length && !r.enum.some((e) => e.value === value)) throw new Error(`modbus write: ${r.name}: one of ${r.enum.map((e) => `${e.value}=${e.label}`).join(', ')} (--force to write it anyway)`);
-                            }
-                            raw = Math.round(value * (r?.scale || 1));
-                        }
-                        if (!r && !flags.force) throw new Error(`modbus write: register ${address} isn't in the map (--force to write it anyway)`);
-                        const result = await ctx.request(PREFIX, 'modbus-write', { register: address, value: raw }, { timeout: 15000 });
-                        return { ...result, name: r?.name };
-                    },
-                    show: (ctx, result) => {
-                        const r = map().get(result.register);
-                        const back = result.readback_error
-                            ? ctx.level('warn', `can't read it back: ${result.readback_error}`)
-                            : result.readback === result.value
-                              ? ctx.level('ok', 'read back the same')
-                              : ctx.level('bad', `read back ${present(r, result.readback)}`);
-                        ctx.print(`${result.register} ${result.name || ''} = ${present(r, result.value)}: written, ${back}`);
-                    },
-                },
+        'mode': setting('mode', {
+            help: 'its operating mode: as it is, or set it',
+            usage: '[stop|economy|comfort|forced]',
+            value: (text) => {
+                const mode = SETTABLE_MODES.find((m) => m.toLowerCase() === text.toLowerCase());
+                if (!mode) throw new Error(`mode: one of ${SETTABLE_MODES.join(', ')} (not '${text}'; modbus-write Various.Mode.Current for the others)`);
+                return { mode };
+            },
+            describe: modeText,
+        }),
+        'eco': setting('eco', { help: 'its ECO function: as it is, or on or off', usage: '[on|off]', aliases: ['econ'], value: onOff('eco'), describe: (s) => (s.eco_mode_enabled == null ? '-' : s.eco_mode_enabled ? 'on' : 'off') }),
+        'winter': setting('winter', { help: 'its winter function: as it is, or on or off', usage: '[on|off]', value: onOff('winter'), describe: (s) => (s.winter_mode_enabled == null ? '-' : s.winter_mode_enabled ? 'on' : 'off') }),
+        'modbus-list': {
+            help: 'the register map (no device access)',
+            usage: '[filter]',
+            run: async (_, [filter]) => [...map().values()].filter((r) => !filter || `${r.address} ${r.name} ${r.label} ${r.group}`.toLowerCase().includes(filter.toLowerCase())).sort((a, b) => a.address - b.address),
+            show: (ctx, registers) =>
+                ctx.table(
+                    [{ title: 'register', align: 'right' }, { title: 'name' }, { title: 'label' }, { title: 'values' }],
+                    registers.map((r) => [
+                        String(r.address),
+                        r.name,
+                        r.label,
+                        r.enum.length ? r.enum.map((e) => `${e.value}=${e.label}`).join(' ') : `${r.min ?? ''}${r.min != null || r.max != null ? '..' : ''}${r.max ?? ''}${r.unit ? ' ' + r.unit : ''}${r.scale !== 1 ? ` (x${r.scale})` : ''}`,
+                    ])
+                ),
+        },
+        'modbus-read': { help: 'read registers through the bridge (--input: FC 04)', usage: '<register…> [--input]', run: readRegisters, show: showRegisters },
+        'modbus-write': {
+            help: 'write a holding register (FC 06), and read it back',
+            usage: '<register> <value> [--force]',
+            write: true,
+            run: async (ctx, [spec, text], flags) => {
+                if (spec === undefined || text === undefined) throw new Error('modbus-write <register> <value>');
+                const addresses = resolve(spec);
+                if (addresses.length !== 1) throw new Error(`modbus-write: '${spec}' is ${addresses.length} registers - one at a time`);
+                const address = addresses[0],
+                    r = map().get(address);
+                let raw;
+                const label = r?.enum?.find((e) => e.label.toLowerCase() === String(text).toLowerCase());
+                if (label) raw = label.value;
+                else {
+                    const value = Number(text);
+                    if (!Number.isFinite(value)) throw new Error(`modbus-write: '${text}' isn't a number${r?.enum?.length ? ` or one of ${r.enum.map((e) => e.label).join(', ')}` : ''}`);
+                    if (r && !flags.force) {
+                        if (r.min != null && value < r.min) throw new Error(`modbus-write: ${r.name}: at least ${r.min} (--force to write it anyway)`);
+                        if (r.max != null && value > r.max) throw new Error(`modbus-write: ${r.name}: at most ${r.max} (--force to write it anyway)`);
+                        if (r.enum?.length && !r.enum.some((e) => e.value === value)) throw new Error(`modbus-write: ${r.name}: one of ${r.enum.map((e) => `${e.value}=${e.label}`).join(', ')} (--force to write it anyway)`);
+                    }
+                    raw = Math.round(value * (r?.scale || 1));
+                }
+                if (!r && !flags.force) throw new Error(`modbus-write: register ${address} isn't in the map (--force to write it anyway)`);
+                const result = await ctx.request(PREFIX, 'modbus-write', { register: address, value: raw }, { timeout: 15000 });
+                return { ...result, name: r?.name };
+            },
+            show: (ctx, result) => {
+                const r = map().get(result.register);
+                ctx.print(`${result.register} ${result.name || ''} = ${present(r, result.value)}: written, ${readback(ctx, r, result)}`);
             },
         },
-        cloud: {
-            help: "the cloud's alarm checks",
-            commands: {
-                check: {
-                    help: 'have the bridge check the cloud now, and publish what it finds',
-                    run: (ctx) => ctx.request(PREFIX, 'cloud-check', {}, { timeout: 90000 }),
-                    show: (ctx, r) => ctx.print(r.ok ? `checked: ${r.active ? `${r.active} alarm${r.active > 1 ? 's' : ''} active` : 'no alarms'}` : ctx.level('bad', `the check failed: ${r.error}`)),
-                },
+        'cloud-check': {
+            help: 'have the bridge check the cloud now, and publish what it finds',
+            run: (ctx) => ctx.request(PREFIX, 'cloud-check', {}, { timeout: 90000 }),
+            show: (ctx, r) => {
+                if (!r.ok) return ctx.print(ctx.level('bad', `the check failed: ${r.error}`));
+                const listed = r.listed > r.active ? ` (the cloud lists ${r.listed}: raised again)` : '';
+                ctx.print(`checked: ${r.active ? `${r.active} alarm${r.active > 1 ? 's' : ''} active${listed}` : 'no alarms'}`);
             },
         },
     },

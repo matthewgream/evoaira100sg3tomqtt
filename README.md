@@ -5,8 +5,8 @@ with its own Modbus TCP interface) every interval, and publishes them to an MQTT
 operating mode, the supply, exhaust and outdoor air temperatures, the supply and exhaust fan capacities, and whether
 its ECO and winter functions are enabled. And, every few hours, its alarms, which it reports only to Acetec's cloud
 (evocloud): it logs in there, reads the alarm list, and publishes it (see [The cloud's alarms](#the-clouds-alarms)).
-And it takes requests over MQTT - the unit's registers read and written directly, its values afresh, a cloud check
-now - which its command line tool, `evoair` (on its own, or in `huustool`), uses (see [Requests](#requests)).
+And it takes requests over MQTT - its mode, ECO and winter set by name, the unit's registers read and written directly,
+its values afresh, a cloud check now - which its command line tool, `evoair` (on its own, or in `huustool`), uses (see [Requests](#requests)).
 
 One of a small family of single-binary *tomqtt daemons (gqgmctomqtt, rtsptomqtt, p1metertomqtt, ...) that share a
 common structure and config convention.
@@ -87,10 +87,11 @@ TLS G2 R39 CA; browsers fetch it themselves), so the daemon carries that one, tr
 (`/etc/ssl/certs`) - verification stays on.
 
 Published, retained (QoS 1), to `evocloud-topic` (`<mqtt-topic>/alarms`): every kind of alarm, `active` or not, so each
-one clears on its own - a name the cloud lists that isn't among the kinds is added (remembered until a restart).
+one clears on its own - a name the cloud lists that isn't among the kinds is added (remembered until a restart). `active`
+counts the alarms; `listed`, the cloud's rows - an alarm raised again is listed again, each time, acknowledged or not.
 
 ```
-evoair/alarms {"ts":1795888500,"ok":true,"active":1,"alarms":[{"id":1,"name":"Communication Disp.","active":false},
+evoair/alarms {"ts":1795888500,"ok":true,"active":1,"listed":1,"alarms":[{"id":1,"name":"Communication Disp.","active":false},
   ...,{"id":6,"name":"Fan Exhaust Air","active":true,"level":"B-Larm","time":"2026-11-28 21:14:18","acknowledged":null},
   ...,{"id":23,"name":"Communication Stepp.","active":false}]}
 ```
@@ -112,9 +113,12 @@ badly with more than one client), within 0.1 s of arriving.
 | `ping` | | name, host, uptime, and how the unit's Modbus and the cloud checks are doing (`link`) |
 | `describe` | | the ops, their arguments, which write |
 | `refresh` | | read the values now, publish them, and return them |
+| `mode` | `mode`: `Stop`, `Economy`, `Comfort` or `Forced` (the panel's) | the operating mode chosen (Various.Mode.Current, 1010), read back, then the values read and published afresh: `{"register","value","readback","mode","state"}` (or `state_error`). Logged |
+| `eco` | `on`: `true` or `false` | the ECO function (Functions.ECO.Mode, 400), likewise: `{…,"on","state"}`. Logged |
+| `winter` | `on`: `true` or `false` | the winter function (Functions.WinterOperation.Mode, 455), likewise. Logged |
 | `modbus-read` | `register` (+ `count`, up to 256), or `registers` (a list); `input: true` for FC 04 | each register one at a time: `{"register","value","signed"}`, or its `error` (an unimplemented one: `Illegal data address`). After a timeout it reconnects, so a late answer isn't taken for the next one's |
 | `modbus-write` | `register`, `value` (-32768..65535) | a holding register (FC 06), read back: `{"register","value","readback"}`. Logged |
-| `cloud-check` | | check the cloud's alarms now, and publish them |
+| `cloud-check` | | check the cloud's alarms now, and publish them: `{"ok","active","listed"}` (or `error`) |
 
 `requests=read` refuses the writes, `requests=none` takes no requests at all; `all` by default. A broker login, if
 it has one: `mqtt-username`, `mqtt-password`.
@@ -126,12 +130,18 @@ it has one: `mqtt-username`, `mqtt-password`.
     evoair [status]                         the daemon, the unit's Modbus, the cloud checks, the unit, any alarm
     evoair state                            its values and its alarms
     evoair alarms [--all]                   the alarms the cloud lists (--all: every kind)
-    evoair modbus list [filter]             the register map (modbus/registers.json), no device access
-    evoair modbus read <register…>          by address, name, Fan.*, group:Fan (--input: FC 04)
-    evoair modbus write <register> <value>  a number in the map's units, or an enum's label (On, Off); checked against the
+    evoair mode [mode]                      the operating mode, or set it: stop, economy, comfort, forced
+    evoair eco [on|off]                     the ECO function, or set it (econ too)
+    evoair winter [on|off]                  the winter function, or set it
+    evoair modbus-list [filter]             the register map (modbus/registers.json), no device access
+    evoair modbus-read <register…>          by address, name, Fan.*, group:Fan (--input: FC 04)
+    evoair modbus-write <register> <value>  a number in the map's units, or an enum's label (On, Off); checked against the
                                             map's range and labels (--force: anyway)
-    evoair cloud check                      have the daemon check the cloud now
+    evoair cloud-check                      have the daemon check the cloud now
     evoair ping | describe | refresh | request <op> key=value… | watch
+
+A command that asks for one op is named as the op is, so help and describe agree (typed as two words, `modbus read`,
+it's found too).
 
 `make install` links it into `/usr/local/lib/huustool/`, where `huustool` finds it.
 

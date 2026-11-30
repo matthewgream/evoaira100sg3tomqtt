@@ -698,14 +698,28 @@ void evocloud_add_alarm(text_t *text, const int id, const char *name, bool *firs
     text_add(text, "}");
 }
 
+// how many alarms are active: the names listed (an alarm raised again is listed again, each time - acknowledged or not)
+int evocloud_active_count(void) {
+    int count = 0;
+    for (int i = 0; i < evocloud_listed_count; i++) {
+        bool earlier = false;
+        for (int j = 0; j < i && !earlier; j++)
+            earlier = strcasecmp(evocloud_listed[j].name, evocloud_listed[i].name) == 0;
+        if (!earlier)
+            count++;
+    }
+    return count;
+}
+
 char evocloud_message[8192];
 
-// {"ts", "ok": true, "active": how many are listed, "alarms": [each kind, then each other name seen]} or {"ts", "ok": false, "error"}
+// {"ts", "ok": true, "active": how many alarms are, "listed": the cloud's rows (an alarm raised again is a row again), "alarms": [each kind,
+// then each other name seen]} or {"ts", "ok": false, "error"}
 void evocloud_publish(const time_t ts, const bool ok) {
     text_t text = { evocloud_message, sizeof(evocloud_message), 0 };
     text_add(&text, "{\"ts\":%lld,\"ok\":%s", (long long)ts, ok ? "true" : "false");
     if (ok) {
-        text_add(&text, ",\"active\":%d,\"alarms\":[", evocloud_listed_count);
+        text_add(&text, ",\"active\":%d,\"listed\":%d,\"alarms\":[", evocloud_active_count(), evocloud_listed_count);
         bool first = true;
         for (int i = 0; i < EVOCLOUD_KINDS_COUNT; i++)
             evocloud_add_alarm(&text, evocloud_kinds[i].id, evocloud_kinds[i].name, &first);
@@ -775,10 +789,22 @@ void evocloud_check(const time_t ts) {
 
 static const request_op_t request_ops[] = {
     { "refresh", "", "read the values now, and publish them", false },
+    { "mode", "mode (Stop, Economy, Comfort, Forced)", "set its operating mode (Various.Mode.Current), read it back, and publish the values", true },
+    { "eco", "on (true, false)", "its ECO function on or off (Functions.ECO.Mode), read back, and the values published", true },
+    { "winter", "on (true, false)", "its winter function on or off (Functions.WinterOperation.Mode), read back, and the values published", true },
     { "modbus-read", "register, count (1..256) | registers [..]; input (true: FC 04)", "read registers, one at a time (an unimplemented one: its error)", false },
     { "modbus-write", "register, value (-32768..65535)", "write a holding register (FC 06), then read it back", true },
     { "cloud-check", "", "check the cloud's alarms now, and publish them", false },
 };
+
+// the settings set by name (the console's, huustool's): the operating mode chosen (Various.Mode.Current; what the unit is doing is mode,
+// Measure.op_mode.current), and its ECO and winter functions. The modes as the unit's panel offers them - the others are the unit's own
+// (timers, external inputs); modbus-write still writes any
+#define SETTING_MODE_REGISTER   1010 // Various.Mode.Current: MODE_NAMES
+#define SETTING_ECO_REGISTER    400  // Functions.ECO.Mode: 0 Off, 1 On
+#define SETTING_WINTER_REGISTER 455  // Functions.WinterOperation.Mode: 0 Off, 1 On
+static const int SETTING_MODES[] = { 1, 2, 3, 4 }; // Stop, Economy, Comfort, Forced
+#define SETTING_MODES_COUNT (int)(sizeof(SETTING_MODES) / sizeof(SETTING_MODES[0]))
 
 // one register: {"register","value","signed"} or {"register","error"}; false if the connection itself failed (no answer from the unit)
 static bool request_read_one(modbus_t *ctx, const int address, const bool input, cJSON *values) {
@@ -854,10 +880,8 @@ static bool request_modbus_read(const cJSON *request, cJSON *result, char *error
     return true;
 }
 
-static bool request_modbus_write(const cJSON *request, cJSON *result, char *error, const size_t error_size) {
-    int address, value;
-    if (!request_integer(request, "register", 0, 65535, &address, error, error_size) || !request_integer(request, "value", -32768, 65535, &value, error, error_size))
-        return false;
+// a holding register written (FC 06), and read back: {"register","value","readback"} (or "readback_error")
+static bool evoair_write(const int address, const int value, cJSON *result, char *error, const size_t error_size) {
     modbus_t *ctx = evoair_open();
     if (ctx == NULL) {
         snprintf(error, error_size, "can't connect to %s:%d: %s", evoair_host, evoair_port, evoair_error);
@@ -881,6 +905,51 @@ static bool request_modbus_write(const cJSON *request, cJSON *result, char *erro
     return ok;
 }
 
+static bool request_modbus_write(const cJSON *request, cJSON *result, char *error, const size_t error_size) {
+    int address, value;
+    if (!request_integer(request, "register", 0, 65535, &address, error, error_size) || !request_integer(request, "value", -32768, 65535, &value, error, error_size))
+        return false;
+    return evoair_write(address, value, result, error, error_size);
+}
+
+// a setting written by name, read back, and the values read and published afresh (evoair/state has it at once): its result, with
+// "state" (or "state_error": the setting's written all the same)
+static bool request_setting(const int address, const int value, cJSON *result, char *error, const size_t error_size) {
+    if (!evoair_write(address, value, result, error, error_size))
+        return false;
+    if (evoair_publish(time(NULL))) {
+        cJSON *state = cJSON_Parse(evoair_message);
+        if (state != NULL)
+            cJSON_AddItemToObject(result, "state", state);
+    } else
+        cJSON_AddStringToObject(result, "state_error", evoair_error);
+    return true;
+}
+
+static bool request_mode(const cJSON *request, cJSON *result, char *error, const size_t error_size) {
+    const cJSON *mode = cJSON_GetObjectItemCaseSensitive(request, "mode");
+    char choices[128] = "";
+    for (int i = 0; i < SETTING_MODES_COUNT; i++)
+        snprintf(choices + strlen(choices), sizeof(choices) - strlen(choices), "%s%s", i > 0 ? ", " : "", MODE_NAMES[SETTING_MODES[i]]);
+    for (int i = 0; cJSON_IsString(mode) && i < SETTING_MODES_COUNT; i++)
+        if (strcasecmp(mode->valuestring, MODE_NAMES[SETTING_MODES[i]]) == 0) {
+            cJSON_AddStringToObject(result, "mode", MODE_NAMES[SETTING_MODES[i]]);
+            return request_setting(SETTING_MODE_REGISTER, SETTING_MODES[i], result, error, error_size);
+        }
+    snprintf(error, error_size, "mode: one of %s", choices);
+    return false;
+}
+
+static bool request_switch(const cJSON *request, const int address, cJSON *result, char *error, const size_t error_size) {
+    const cJSON *on = cJSON_GetObjectItemCaseSensitive(request, "on");
+    if (!cJSON_IsBool(on)) {
+        snprintf(error, error_size, "on: true or false");
+        return false;
+    }
+    cJSON_AddBoolToObject(result, "on", cJSON_IsTrue(on));
+    return request_setting(address, cJSON_IsTrue(on) ? 1 : 0, result, error, error_size);
+}
+
 static bool request_handle(const char *op, const cJSON *request, cJSON *result, char *error, const size_t error_size) {
     if (strcmp(op, "refresh") == 0) {
         if (!evoair_publish(time(NULL))) {
@@ -892,6 +961,12 @@ static bool request_handle(const char *op, const cJSON *request, cJSON *result, 
             cJSON_AddItemToObject(result, "state", state);
         return true;
     }
+    if (strcmp(op, "mode") == 0)
+        return request_mode(request, result, error, error_size);
+    if (strcmp(op, "eco") == 0)
+        return request_switch(request, SETTING_ECO_REGISTER, result, error, error_size);
+    if (strcmp(op, "winter") == 0)
+        return request_switch(request, SETTING_WINTER_REGISTER, result, error, error_size);
     if (strcmp(op, "modbus-read") == 0)
         return request_modbus_read(request, result, error, error_size);
     if (strcmp(op, "modbus-write") == 0)
@@ -905,8 +980,10 @@ static bool request_handle(const char *op, const cJSON *request, cJSON *result, 
         cJSON_AddBoolToObject(result, "ok", !evocloud_failing);
         if (evocloud_failing)
             cJSON_AddStringToObject(result, "error", evocloud_error);
-        else
-            cJSON_AddNumberToObject(result, "active", evocloud_listed_count);
+        else {
+            cJSON_AddNumberToObject(result, "active", evocloud_active_count());
+            cJSON_AddNumberToObject(result, "listed", evocloud_listed_count);
+        }
         return true;
     }
     snprintf(error, error_size, "no op '%s'", op);
