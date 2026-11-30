@@ -5,24 +5,28 @@ with its own Modbus TCP interface) every interval, and publishes them to an MQTT
 operating mode, the supply, exhaust and outdoor air temperatures, the supply and exhaust fan capacities, and whether
 its ECO and winter functions are enabled. And, every few hours, its alarms, which it reports only to Acetec's cloud
 (evocloud): it logs in there, reads the alarm list, and publishes it (see [The cloud's alarms](#the-clouds-alarms)).
+And it takes requests over MQTT - the unit's registers read and written directly, its values afresh, a cloud check
+now - which its command line tool, `evoair` (on its own, or in `huustool`), uses (see [Requests](#requests)).
 
 One of a small family of single-binary *tomqtt daemons (gqgmctomqtt, rtsptomqtt, p1metertomqtt, ...) that share a
 common structure and config convention.
 
 | | |
 |---|---|
-| this directory | the daemon (`evoaira100sg3tomqtt.c`, its config, service and Makefile) |
+| this directory | the daemon (`evoaira100sg3tomqtt.c`, its config, service and Makefile), and its tool (`evoair.js`) |
 | [`modbus/`](modbus/) | the unit's Modbus research: its settings register map (211 registers, from the web interface's *Advanced settings* page), a read-only Node reader driven by the map, and the saved pages they came from (formerly the `acetec-evoair-modbus` repo, its history kept) |
 
 ## What it does
 
 Every `interval` seconds, on the clock (60: at :00 each minute), it connects to the unit, reads its live values one
 register at a time, disconnects, and publishes them to `<mqtt-topic>/state` (`evoair/state`; `evoair` until
-2026-11-28 19:04). Not retained. A value whose read fails is
+2026-11-28 19:04). Retained (from 2026-11-30): a newcomer has the latest at once. A value whose read fails is
 `null`; if the unit can't be reached (or three reads in a row fail) nothing is published that time. A line is logged
 when the unit stops answering, and when it answers again; with `debug=true`, each message.
 
-Read-only: nothing is ever written to the unit, nor set or acknowledged in the cloud.
+By itself it writes nothing to the unit, and it never sets or acknowledges anything in the cloud; a write to the unit is
+only ever a request's (`modbus-write`, below). `<mqtt-topic>/status` is `online` while it runs, `offline` once it's gone
+(its will) or stopped.
 
 ## The registers
 
@@ -96,11 +100,46 @@ fails publishes `{"ts":...,"ok":false,"error":"login refused (HTTP 200)"}` inste
 change, when a check fails, and when one succeeds again. Off without a login (`evocloud-email`, `evocloud-password`)
 or with `evocloud-interval` 0; at least 600 seconds apart.
 
+## Requests
+
+`<mqtt-topic>/request` takes `{"id":"…","op":"…",…}`, answered on `<mqtt-topic>/response` with
+`{"id","op","ok":true,"result":{…}}` or `{"id","op","ok":false,"error":"…"}` - the house's huustool protocol
+(`include/request_linux.h`). They're served between the readings, on the daemon's own connection to the unit (it copes
+badly with more than one client), within 0.1 s of arriving.
+
+| op | takes | |
+|---|---|---|
+| `ping` | | name, host, uptime, and how the unit's Modbus and the cloud checks are doing (`link`) |
+| `describe` | | the ops, their arguments, which write |
+| `refresh` | | read the values now, publish them, and return them |
+| `modbus-read` | `register` (+ `count`, up to 256), or `registers` (a list); `input: true` for FC 04 | each register one at a time: `{"register","value","signed"}`, or its `error` (an unimplemented one: `Illegal data address`). After a timeout it reconnects, so a late answer isn't taken for the next one's |
+| `modbus-write` | `register`, `value` (-32768..65535) | a holding register (FC 06), read back: `{"register","value","readback"}`. Logged |
+| `cloud-check` | | check the cloud's alarms now, and publish them |
+
+`requests=read` refuses the writes, `requests=none` takes no requests at all; `all` by default. A broker login, if
+it has one: `mqtt-username`, `mqtt-password`.
+
+## The tool: `evoair`
+
+`evoair.js` - `huustool evoair <command>`, or on its own, `./evoair.js <command>` (after `npm install`):
+
+    evoair [status]                         the daemon, the unit's Modbus, the cloud checks, the unit, any alarm
+    evoair state                            its values and its alarms
+    evoair alarms [--all]                   the alarms the cloud lists (--all: every kind)
+    evoair modbus list [filter]             the register map (modbus/registers.json), no device access
+    evoair modbus read <register…>          by address, name, Fan.*, group:Fan (--input: FC 04)
+    evoair modbus write <register> <value>  a number in the map's units, or an enum's label (On, Off); checked against the
+                                            map's range and labels (--force: anyway)
+    evoair cloud check                      have the daemon check the cloud now
+    evoair ping | describe | refresh | request <op> key=value… | watch
+
+`make install` links it into `/usr/local/lib/huustool/`, where `huustool` finds it.
+
 ## Build
 
-Single C source (`evoaira100sg3tomqtt.c`) with headers in `include/`; libmosquitto, libmodbus and libcurl.
+Single C source (`evoaira100sg3tomqtt.c`) with headers in `include/`; libmosquitto, libmodbus, libcurl and cJSON.
 
-    make install-dev        # the build dependencies (libmosquitto-dev, libmodbus-dev, libcurl4-openssl-dev)
+    make install-dev        # the build dependencies (libmosquitto-dev, libmodbus-dev, libcurl4-openssl-dev, libcjson-dev)
     make                    # native build
     make armhf              # cross-compile for 32-bit ARM (armhf)
     make format             # clang-format the source
@@ -116,6 +155,7 @@ committed (`evoaira100sg3tomqtt.*.cfg` is git-ignored), and it's installed 600.
     make install            # binary -> /usr/local/bin/evoaira100sg3tomqtt
                             # config -> /etc/default/evoaira100sg3tomqtt (600)
                             # unit   -> evoaira100sg3tomqtt.service (enabled, started)
+                            # tool   -> /usr/local/lib/huustool/evoair.js (a link)
     make restart
 
 ## Configuration
@@ -127,7 +167,10 @@ Every setting is a config-file `key=value` **and** an equivalent `--key value` c
 |---|---|---|
 | `mqtt-server` | `mqtt://localhost` | broker URL |
 | `mqtt-client` | `evoaira100sg3tomqtt` | client id (prefix) |
-| `mqtt-topic` | `evoair` | the topics' base: `<mqtt-topic>/state`, `<mqtt-topic>/alarms` |
+| `mqtt-topic` | `evoair` | the topics' base: `<mqtt-topic>/state`, `/alarms`, `/status`, `/request`, `/response` |
+| `mqtt-username` | (none) | the broker's login, if it has one |
+| `mqtt-password` | (none) | its password (in the startup line only as `(set)`) |
+| `requests` | `all` | `all`, `read` (the writes refused), `none` (no requests) |
 | `evoair-host` | `evoair.local` | the unit: a name (resolved each time, so an mDNS name that follows it works) or an IP |
 | `evoair-port` | `502` | its Modbus TCP port |
 | `evoair-unit` | `1` | its Modbus unit (slave) id |
@@ -144,6 +187,7 @@ Every setting is a config-file `key=value` **and** an equivalent `--key value` c
 
 ```
 $ mosquitto_sub -v -t 'evoair/#'
+evoair/status online
 evoair/state {"ts":1795888500,"mode":"Economy","mode_extra":"Off","temperature_supply":13.9,"temperature_exhaust":11.6,
   "temperature_outdoor":1.7,"capacity_supply":27,"capacity_exhaust":25,"eco_mode_enabled":true,"winter_mode_enabled":true}
 ```

@@ -1,0 +1,8 @@
+{
+  "name": "evoair-tool",
+  "private": true,
+  "description": "evoair: the huustool tool for evoaira100sg3tomqtt",
+  "dependencies": {
+    "mqtt": "^5.15.1"
+  }
+}

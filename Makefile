@@ -1,5 +1,5 @@
 #
-# sudo apt install libmosquitto-dev libmodbus-dev libcurl4-openssl-dev
+# sudo apt install libmosquitto-dev libmodbus-dev libcurl4-openssl-dev libcjson-dev
 #
 
 CC=gcc
@@ -15,8 +15,8 @@ CFLAGS_OPT_STRICT=\
     -Wswitch-enum -Wundef -Wunreachable-code -Wunused \
     -Wwrite-strings -Wno-stringop-truncation
 CFLAGS=$(CFLAGS_INCLUDE) $(CFLAGS_OPT_COMMON) $(CFLAGS_OPT_STRICT)
-LDFLAGS=-lmosquitto -lmodbus -lcurl
-SOURCES=include/mqtt_linux.h include/config_linux.h
+LDFLAGS=-lmosquitto -lmodbus -lcurl -lcjson
+SOURCES=include/mqtt_linux.h include/config_linux.h include/request_linux.h
 TARGET = evoaira100sg3tomqtt
 HOSTNAME = $(shell hostname)
 CFG_SRC := $(if $(wildcard $(TARGET).$(HOSTNAME).cfg),$(TARGET).$(HOSTNAME).cfg,$(TARGET).cfg)
@@ -32,7 +32,7 @@ format:
 	clang-format-19 -i $(TARGET).c include/*.h
 test: $(TARGET)
 	./$(TARGET) --config $(CFG_SRC) --debug true
-DEV_PACKAGES=libmosquitto-dev libmodbus-dev libcurl4-openssl-dev
+DEV_PACKAGES=libmosquitto-dev libmodbus-dev libcurl4-openssl-dev libcjson-dev
 DEV_PACKAGES_ARMHF=$(addsuffix :armhf,$(DEV_PACKAGES))
 install-dev:
 	apt install -y $(DEV_PACKAGES)
@@ -78,7 +78,13 @@ install_default: $(CFG_SRC)
 install_target: $(TARGET)
 	$(call stop_systemd_service,$(TARGET))
 	cp $(TARGET) $(TARGET_DIR)/$(TARGET)
-install: install_target install_default install_systemd_service
+# its huustool tool: linked where huustool finds the tools (and ./evoair.js runs on its own, after npm install)
+TOOL = evoair
+TOOL_DIR = /usr/local/lib/huustool
+install_tool: $(TOOL).js
+	mkdir -p $(TOOL_DIR)
+	ln -sf $(CURDIR)/$(TOOL).js $(TOOL_DIR)/$(TOOL).js
+install: install_target install_default install_systemd_service install_tool
 restart:
 	systemctl restart $(TARGET)
-.PHONY: install install_target install_default install_systemd_service restart
+.PHONY: install install_target install_default install_systemd_service install_tool restart

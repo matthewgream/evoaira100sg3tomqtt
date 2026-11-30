@@ -7,8 +7,12 @@
  * are enabled (settings) - and publish them as one JSON object, to <mqtt-topic>/state.
  *
  * And every evocloud-interval, its alarms: the unit reports them to Acetec's cloud (evocloud), and no Modbus register for them is known,
- * so log in there, read the equipment's alarm list, log out, and publish the list (retained), to <mqtt-topic>/alarms. Read-only: nothing
- * is acknowledged or set
+ * so log in there, read the equipment's alarm list, log out, and publish the list (retained), to <mqtt-topic>/alarms. Read-only there:
+ * nothing is acknowledged or set in the cloud
+ *
+ * And requests (the house's huustool protocol): <mqtt-topic>/request -> <mqtt-topic>/response - ping, describe, refresh, the unit's
+ * registers read and written directly (modbus-read, modbus-write), and a cloud check now (cloud-check); served between the readings, on
+ * the one connection to the unit. <mqtt-topic>/status: online, offline (its will). requests=read refuses the writes, none takes none
  */
 
 // -----------------------------------------------------------------------------------------------------------------------------------------
@@ -34,6 +38,7 @@
 #define MQTT_PUBLISH_QOS     0
 #define MQTT_PUBLISH_RETAIN  false
 #include "include/mqtt_linux.h"
+#include "include/request_linux.h"
 
 #include "include/config_linux.h"
 
@@ -52,7 +57,9 @@
 #define MQTT_CLIENT_DEFAULT        "evoaira100sg3tomqtt"
 #define MQTT_TOPIC_DEFAULT         "evoair"
 
-#define FAILURES_MAXIMUM           3 // reads failing in a row: the connection's gone, nothing published this time
+#define FAILURES_MAXIMUM           3   // reads failing in a row: the connection's gone, nothing published this time
+#define REQUEST_REGISTERS_MAXIMUM  256 // a modbus-read at once (one by one: ~50 ms each, the unit's timeout each that fails)
+#define REQUEST_POLL_MS            100 // how often waiting requests are looked for, between the readings
 
 #define EVOCLOUD_URL_DEFAULT       "https://evocloud.acetec.se/evocloud"
 #define EVOCLOUD_EQUIPMENT_DEFAULT 288
@@ -183,6 +190,9 @@ const struct option config_options[] = {
     { "mqtt-server", required_argument, 0, 0 },        // mqtt
     { "mqtt-client", required_argument, 0, 0 },        // mqtt
     { "mqtt-topic", required_argument, 0, 0 },         // mqtt
+    { "mqtt-username", required_argument, 0, 0 },      // mqtt (optional)
+    { "mqtt-password", required_argument, 0, 0 },      // mqtt (optional; in the startup line only as set)
+    { "requests", required_argument, 0, 0 },           // requests: all, read, none
     { "evoair-host", required_argument, 0, 0 },        // evoair
     { "evoair-port", required_argument, 0, 0 },        // evoair
     { "evoair-unit", required_argument, 0, 0 },        // evoair
@@ -199,8 +209,10 @@ const struct option config_options[] = {
 
 bool debug = false;
 MqttConfig mqtt_config;
-const char *mqtt_topic; // the base: <mqtt-topic>/state, <mqtt-topic>/alarms
+const char *mqtt_topic; // the base: <mqtt-topic>/state, <mqtt-topic>/alarms, <mqtt-topic>/status, <mqtt-topic>/request
 char mqtt_topic_state[128];
+char mqtt_topic_status[128];
+request_policy_t requests = REQUESTS_ALL;
 const char *evoair_host;
 int evoair_port;
 int evoair_unit;
@@ -221,8 +233,17 @@ bool config(const int argc, const char *argv[]) {
     mqtt_config.server = config_get_string("mqtt-server", MQTT_SERVER_DEFAULT);
     mqtt_config.client = config_get_string("mqtt-client", MQTT_CLIENT_DEFAULT);
     mqtt_config.debug = debug;
+    mqtt_config.username = config_get_string("mqtt-username", "");
+    mqtt_config.password = config_get_string("mqtt-password", "");
     mqtt_topic = config_get_string("mqtt-topic", MQTT_TOPIC_DEFAULT);
     snprintf(mqtt_topic_state, sizeof(mqtt_topic_state), "%s/state", mqtt_topic);
+    snprintf(mqtt_topic_status, sizeof(mqtt_topic_status), "%s/status", mqtt_topic);
+    mqtt_config.status_topic = mqtt_topic_status;
+    const char *policy = config_get_string("requests", "all");
+    if (!request_policy_parse(policy, &requests)) {
+        fprintf(stderr, "config: requests: all, read or none (not '%s')\n", policy);
+        return false;
+    }
     evoair_host = config_get_string("evoair-host", EVOAIR_HOST_DEFAULT);
     evoair_port = config_get_integer("evoair-port", EVOAIR_PORT_DEFAULT);
     evoair_unit = config_get_integer("evoair-unit", EVOAIR_UNIT_DEFAULT);
@@ -301,6 +322,7 @@ void evoair_format(const evoair_register_t *reg, const uint16_t raw, char *text,
 }
 
 char evoair_message[1024];
+time_t evoair_read_last = 0, evoair_failing_since = 0; // the last reading that worked; since when they've failed (0: they don't)
 
 // read the values and publish; false if the unit can't be reached or the connection goes (a single failed read: that member null)
 bool evoair_publish(const time_t ts) {
@@ -332,9 +354,10 @@ bool evoair_publish(const time_t ts) {
         length += snprintf(evoair_message + length, sizeof(evoair_message) - (size_t)length, "}");
     if (length <= 0 || (size_t)length >= sizeof(evoair_message))
         return false;
-    mqtt_send(mqtt_topic_state, evoair_message, length);
+    mqtt_send_with(mqtt_topic_state, evoair_message, length, MQTT_PUBLISH_QOS, true); // retained: a state, there at once for a newcomer
     if (debug)
         printf("published '%s': %s\n", mqtt_topic_state, evoair_message);
+    evoair_read_last = ts;
     return true;
 }
 
@@ -717,12 +740,14 @@ void evocloud_summarise(char *summary, const size_t size) {
 
 char evocloud_summary_last[1024] = "";
 bool evocloud_failing = false;
+time_t evocloud_checked = 0, evocloud_next = 0; // the last check (whatever its outcome), and the next
 
 // a line when the alarms change, when a check fails, and when one succeeds again
 void evocloud_check(const time_t ts) {
     const bool fetched = evocloud_fetch();
     if (evocloud_running != NULL && !*evocloud_running)
         return; // stopped during it: no verdict
+    evocloud_checked = ts;
     if (!fetched) {
         evocloud_publish(ts, false);
         if (!evocloud_failing)
@@ -745,6 +770,185 @@ void evocloud_check(const time_t ts) {
 }
 
 // -----------------------------------------------------------------------------------------------------------------------------------------
+// requests: the unit's registers directly (holding, FC 03/06; input, FC 04), its values afresh, the cloud's alarms now
+// -----------------------------------------------------------------------------------------------------------------------------------------
+
+static const request_op_t request_ops[] = {
+    { "refresh", "", "read the values now, and publish them", false },
+    { "modbus-read", "register, count (1..256) | registers [..]; input (true: FC 04)", "read registers, one at a time (an unimplemented one: its error)", false },
+    { "modbus-write", "register, value (-32768..65535)", "write a holding register (FC 06), then read it back", true },
+    { "cloud-check", "", "check the cloud's alarms now, and publish them", false },
+};
+
+// one register: {"register","value","signed"} or {"register","error"}; false if the connection itself failed (no answer from the unit)
+static bool request_read_one(modbus_t *ctx, const int address, const bool input, cJSON *values) {
+    uint16_t raw;
+    cJSON *item = cJSON_CreateObject();
+    cJSON_AddNumberToObject(item, "register", address);
+    const int read = input ? modbus_read_input_registers(ctx, address, 1, &raw) : modbus_read_registers(ctx, address, 1, &raw);
+    const int failure = errno;
+    cJSON_AddItemToArray(values, item);
+    if (read == 1) {
+        cJSON_AddNumberToObject(item, "value", raw);
+        cJSON_AddNumberToObject(item, "signed", (int16_t)raw);
+        return true;
+    }
+    cJSON_AddStringToObject(item, "error", modbus_strerror(failure));
+    return failure > MODBUS_ENOBASE && failure <= EMBXGTAR; // an exception: the unit answered (an illegal address, say)
+}
+
+static bool request_modbus_read(const cJSON *request, cJSON *result, char *error, const size_t error_size) {
+    int addresses[REQUEST_REGISTERS_MAXIMUM], count = 0;
+    const cJSON *list = cJSON_GetObjectItemCaseSensitive(request, "registers");
+    if (cJSON_IsArray(list)) {
+        const cJSON *each;
+        cJSON_ArrayForEach(each, list) {
+            if (!cJSON_IsNumber(each) || each->valuedouble < 0 || each->valuedouble > 65535 || count >= REQUEST_REGISTERS_MAXIMUM) {
+                snprintf(error, error_size, "registers: up to %d addresses, 0..65535", REQUEST_REGISTERS_MAXIMUM);
+                return false;
+            }
+            addresses[count++] = (int)each->valuedouble;
+        }
+    } else {
+        int first, n = 1;
+        if (!request_integer(request, "register", 0, 65535, &first, error, error_size))
+            return false;
+        if (cJSON_GetObjectItemCaseSensitive(request, "count") != NULL && !request_integer(request, "count", 1, REQUEST_REGISTERS_MAXIMUM, &n, error, error_size))
+            return false;
+        for (int i = 0; i < n && first + i <= 65535; i++)
+            addresses[count++] = first + i;
+    }
+    const bool input = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(request, "input"));
+    modbus_t *ctx = evoair_open();
+    if (ctx == NULL) {
+        snprintf(error, error_size, "can't connect to %s:%d: %s", evoair_host, evoair_port, evoair_error);
+        return false;
+    }
+    cJSON_AddNumberToObject(result, "function", input ? 4 : 3);
+    cJSON *values = cJSON_AddArrayToObject(result, "values");
+    int lost = 0, i;
+    for (i = 0; i < count && lost < FAILURES_MAXIMUM; i++) {
+        if (request_read_one(ctx, addresses[i], input, values)) {
+            lost = 0;
+            continue;
+        }
+        lost++;
+        // no answer in time: its answer may yet come, and be taken for the next one's ("Invalid data") - so a new connection
+        evoair_close(ctx);
+        if ((ctx = evoair_open()) == NULL) {
+            lost = FAILURES_MAXIMUM;
+            i++;
+            break;
+        }
+    }
+    if (ctx != NULL)
+        evoair_close(ctx);
+    if (lost >= FAILURES_MAXIMUM) {
+        cJSON_AddBoolToObject(result, "incomplete", true);
+        cJSON_AddStringToObject(result, "reason", "the unit stopped answering");
+        if (i == lost) {
+            snprintf(error, error_size, "the unit doesn't answer (%d reads)", lost);
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool request_modbus_write(const cJSON *request, cJSON *result, char *error, const size_t error_size) {
+    int address, value;
+    if (!request_integer(request, "register", 0, 65535, &address, error, error_size) || !request_integer(request, "value", -32768, 65535, &value, error, error_size))
+        return false;
+    modbus_t *ctx = evoair_open();
+    if (ctx == NULL) {
+        snprintf(error, error_size, "can't connect to %s:%d: %s", evoair_host, evoair_port, evoair_error);
+        return false;
+    }
+    const uint16_t raw = (uint16_t)(value & 0xFFFF);
+    uint16_t back;
+    bool ok = false;
+    if (modbus_write_register(ctx, address, raw) != 1)
+        snprintf(error, error_size, "register %d: %s", address, modbus_strerror(errno));
+    else {
+        ok = true;
+        cJSON_AddNumberToObject(result, "register", address);
+        cJSON_AddNumberToObject(result, "value", raw);
+        if (modbus_read_registers(ctx, address, 1, &back) == 1)
+            cJSON_AddNumberToObject(result, "readback", back);
+        else
+            cJSON_AddStringToObject(result, "readback_error", modbus_strerror(errno));
+    }
+    evoair_close(ctx);
+    return ok;
+}
+
+static bool request_handle(const char *op, const cJSON *request, cJSON *result, char *error, const size_t error_size) {
+    if (strcmp(op, "refresh") == 0) {
+        if (!evoair_publish(time(NULL))) {
+            snprintf(error, error_size, "can't read the unit: %s", evoair_error);
+            return false;
+        }
+        cJSON *state = cJSON_Parse(evoair_message);
+        if (state != NULL)
+            cJSON_AddItemToObject(result, "state", state);
+        return true;
+    }
+    if (strcmp(op, "modbus-read") == 0)
+        return request_modbus_read(request, result, error, error_size);
+    if (strcmp(op, "modbus-write") == 0)
+        return request_modbus_write(request, result, error, error_size);
+    if (strcmp(op, "cloud-check") == 0) {
+        if (!evocloud_enabled) {
+            snprintf(error, error_size, "the cloud isn't checked here (no evocloud-email and evocloud-password)");
+            return false;
+        }
+        evocloud_check(time(NULL));
+        cJSON_AddBoolToObject(result, "ok", !evocloud_failing);
+        if (evocloud_failing)
+            cJSON_AddStringToObject(result, "error", evocloud_error);
+        else
+            cJSON_AddNumberToObject(result, "active", evocloud_listed_count);
+        return true;
+    }
+    snprintf(error, error_size, "no op '%s'", op);
+    return false;
+}
+
+// ping's: how the unit's Modbus and the cloud's checks are doing
+static void request_ping_link(cJSON *result) {
+    cJSON *link = cJSON_AddObjectToObject(result, "link");
+    cJSON *modbus = cJSON_AddObjectToObject(link, "modbus");
+    char where[160];
+    snprintf(where, sizeof(where), "%s:%d unit %d", evoair_host, evoair_port, evoair_unit);
+    cJSON_AddStringToObject(modbus, "device", where);
+    cJSON_AddNumberToObject(modbus, "interval", interval);
+    cJSON_AddBoolToObject(modbus, "ok", evoair_read_last != 0 && evoair_failing_since == 0);
+    if (evoair_read_last != 0)
+        cJSON_AddNumberToObject(modbus, "last", (double)evoair_read_last);
+    if (evoair_failing_since != 0) {
+        cJSON_AddNumberToObject(modbus, "failing_since", (double)evoair_failing_since);
+        cJSON_AddStringToObject(modbus, "error", evoair_error);
+    }
+    cJSON *cloud = cJSON_AddObjectToObject(link, "cloud");
+    cJSON_AddBoolToObject(cloud, "enabled", evocloud_enabled);
+    if (evocloud_enabled) {
+        cJSON_AddNumberToObject(cloud, "interval", evocloud_interval);
+        cJSON_AddBoolToObject(cloud, "ok", evocloud_checked != 0 && !evocloud_failing);
+        if (evocloud_checked != 0)
+            cJSON_AddNumberToObject(cloud, "last", (double)evocloud_checked);
+        if (evocloud_next != 0)
+            cJSON_AddNumberToObject(cloud, "next", (double)evocloud_next);
+        if (evocloud_failing)
+            cJSON_AddStringToObject(cloud, "error", evocloud_error);
+        else if (evocloud_checked != 0)
+            cJSON_AddNumberToObject(cloud, "active", evocloud_listed_count);
+    }
+}
+
+void message_receive(const char *topic, const char *payload, const int length) {
+    request_receive(topic, payload, length);
+}
+
+// -----------------------------------------------------------------------------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
 // on the clock: interval 60 = at :00 each minute; a line when the unit stops answering, and when it answers again. The cloud's alarms
@@ -756,20 +960,22 @@ void execute(volatile bool *running) {
     else
         printf("evocloud: the alarms aren't checked (no evocloud-email and evocloud-password, or evocloud-interval 0)\n");
     evocloud_running = running;
-    time_t failing_since = 0, evocloud_next = 0;
     while (*running) {
         const time_t now = time(NULL), next = (now / interval + 1) * interval;
-        while (*running && time(NULL) < next)
-            sleep(1);
+        while (*running && time(NULL) < next) { // waiting: the requests answered meanwhile
+            request_poll(request_handle, request_ping_link);
+            mqtt_poll();
+            usleep(REQUEST_POLL_MS * 1000);
+        }
         if (!*running)
             break;
         if (evoair_publish(next)) {
-            if (failing_since != 0)
-                printf("evoair: answers again, after %lld seconds\n", (long long)(next - failing_since));
-            failing_since = 0;
-        } else if (failing_since == 0) {
+            if (evoair_failing_since != 0)
+                printf("evoair: answers again, after %lld seconds\n", (long long)(next - evoair_failing_since));
+            evoair_failing_since = 0;
+        } else if (evoair_failing_since == 0) {
             fprintf(stderr, "evoair: can't be read (%s:%d: %s), will retry every %d seconds\n", evoair_host, evoair_port, evoair_error, interval);
-            failing_since = next;
+            evoair_failing_since = next;
         }
         if (evocloud_enabled && *running && time(NULL) >= evocloud_next) {
             evocloud_check(time(NULL));
@@ -803,8 +1009,9 @@ int main(int argc, const char **argv) {
         fprintf(stderr, "failed to start curl\n");
         return EXIT_FAILURE;
     }
-    if (!mqtt_begin(&mqtt_config)) {
+    if (!mqtt_begin(&mqtt_config) || !mqtt_message_callback_register(message_receive) || !request_begin(MQTT_CLIENT_DEFAULT, mqtt_topic, request_ops, (int)(sizeof(request_ops) / sizeof(request_ops[0])), requests, debug)) {
         fprintf(stderr, "failed to connect mqtt\n");
+        mqtt_end();
         curl_global_cleanup();
         return EXIT_FAILURE;
     }
