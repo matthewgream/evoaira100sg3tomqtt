@@ -50,7 +50,7 @@
 #define EVOAIR_HOST_DEFAULT        "evoair.local"
 #define EVOAIR_PORT_DEFAULT        502
 #define EVOAIR_UNIT_DEFAULT        1
-#define EVOAIR_TIMEOUT_MS          1500
+#define EVOAIR_TIMEOUT_DEFAULT     5000 // ms, a connect or a read: the unit takes up to ~4 s at times (1500 until 2026-12-02: ~30 % of the minutes failed)
 #define INTERVAL_DEFAULT           60
 
 #define MQTT_SERVER_DEFAULT        "mqtt://localhost"
@@ -196,6 +196,7 @@ const struct option config_options[] = {
     { "evoair-host", required_argument, 0, 0 },        // evoair
     { "evoair-port", required_argument, 0, 0 },        // evoair
     { "evoair-unit", required_argument, 0, 0 },        // evoair
+    { "evoair-timeout", required_argument, 0, 0 },     // evoair
     { "interval", required_argument, 0, 0 },           // interval
     { "evocloud-url", required_argument, 0, 0 },       // evocloud
     { "evocloud-equipment", required_argument, 0, 0 }, // evocloud
@@ -216,6 +217,7 @@ request_policy_t requests = REQUESTS_ALL;
 const char *evoair_host;
 int evoair_port;
 int evoair_unit;
+int evoair_timeout;
 int interval;
 char evocloud_url[256];
 int evocloud_equipment;
@@ -247,6 +249,9 @@ bool config(const int argc, const char *argv[]) {
     evoair_host = config_get_string("evoair-host", EVOAIR_HOST_DEFAULT);
     evoair_port = config_get_integer("evoair-port", EVOAIR_PORT_DEFAULT);
     evoair_unit = config_get_integer("evoair-unit", EVOAIR_UNIT_DEFAULT);
+    evoair_timeout = config_get_integer("evoair-timeout", EVOAIR_TIMEOUT_DEFAULT);
+    if (evoair_timeout < 100)
+        evoair_timeout = 100;
     interval = config_get_integer("interval", INTERVAL_DEFAULT);
     if (interval < 1)
         interval = 1;
@@ -280,7 +285,7 @@ modbus_t *evoair_open(void) {
         return NULL;
     }
     modbus_set_slave(ctx, evoair_unit);
-    modbus_set_response_timeout(ctx, (uint32_t)(EVOAIR_TIMEOUT_MS / 1000), (uint32_t)((EVOAIR_TIMEOUT_MS % 1000) * 1000));
+    modbus_set_response_timeout(ctx, (uint32_t)(evoair_timeout / 1000), (uint32_t)((evoair_timeout % 1000) * 1000)); // the connect's too
     if (modbus_connect(ctx) == -1) {
         snprintf(evoair_error, sizeof(evoair_error), "%s", modbus_strerror(errno));
         modbus_free(ctx);
@@ -292,6 +297,13 @@ modbus_t *evoair_open(void) {
 void evoair_close(modbus_t *ctx) {
     modbus_close(ctx);
     modbus_free(ctx);
+}
+
+// the connection afresh, after a read that failed: its answer, arriving late on the old one, would be taken for the next read's (the
+// unit's "Invalid data"). NULL (and evoair_error) if it can't be had
+modbus_t *evoair_reopen(modbus_t *ctx) {
+    evoair_close(ctx);
+    return evoair_open();
 }
 
 // a value as JSON: a label for an enum (its number if the unit reports one it doesn't list), true or false for a boolean (its number if
@@ -335,7 +347,16 @@ bool evoair_publish(const time_t ts) {
         const evoair_register_t *reg = &evoair_registers[i];
         uint16_t raw;
         char text[64] = "null";
-        if (modbus_read_registers(ctx, reg->address, 1, &raw) == 1) {
+        int rc = modbus_read_registers(ctx, reg->address, 1, &raw);
+        if (rc != 1) { // once more, on a fresh connection
+            snprintf(evoair_error, sizeof(evoair_error), "register %d: %s", reg->address, modbus_strerror(errno));
+            if (debug)
+                fprintf(stderr, "evoair: %s, again on a fresh connection\n", evoair_error);
+            if ((ctx = evoair_reopen(ctx)) == NULL)
+                return false;
+            rc = modbus_read_registers(ctx, reg->address, 1, &raw);
+        }
+        if (rc == 1) {
             evoair_format(reg, raw, text, sizeof(text));
             failures = 0;
         } else {
@@ -1031,7 +1052,7 @@ void message_receive(const char *topic, const char *payload, const int length) {
 // on the clock: interval 60 = at :00 each minute; a line when the unit stops answering, and when it answers again. The cloud's alarms
 // after the first read, then on their own clock (evocloud-interval 10800: 00:00, 03:00, ... UTC), each after that minute's read
 void execute(volatile bool *running) {
-    printf("executing (host='%s', port=%d, unit=%d, interval=%d seconds, topic='%s')\n", evoair_host, evoair_port, evoair_unit, interval, mqtt_topic_state);
+    printf("executing (host='%s', port=%d, unit=%d, timeout=%d ms, interval=%d seconds, topic='%s')\n", evoair_host, evoair_port, evoair_unit, evoair_timeout, interval, mqtt_topic_state);
     if (evocloud_enabled)
         printf("evocloud: the alarms every %d seconds (%s, equipment %d), topic='%s'\n", evocloud_interval, evocloud_url, evocloud_equipment, evocloud_topic);
     else

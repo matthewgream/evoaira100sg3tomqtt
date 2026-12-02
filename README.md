@@ -184,6 +184,7 @@ Every setting is a config-file `key=value` **and** an equivalent `--key value` c
 | `evoair-host` | `evoair.local` | the unit: a name (resolved each time, so an mDNS name that follows it works) or an IP |
 | `evoair-port` | `502` | its Modbus TCP port |
 | `evoair-unit` | `1` | its Modbus unit (slave) id |
+| `evoair-timeout` | `5000` | ms for a connect or a read; a read that fails is tried once more on a fresh connection (the unit can take ~4 s to answer) |
 | `interval` | `60` | seconds between reads |
 | `evocloud-url` | `https://evocloud.acetec.se/evocloud` | Acetec's cloud |
 | `evocloud-equipment` | `288` | the unit's equipment id there (in its pages' URLs) |
