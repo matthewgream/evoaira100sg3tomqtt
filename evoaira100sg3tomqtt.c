@@ -106,6 +106,7 @@ static const evoair_register_t evoair_registers[] = {
     { "capacity_exhaust", 1160, VALUE_INTEGER, NULL, 0 },         // Measure.fan.fl_perc - Frånluft fläktstyrsignal, %
     { "eco_mode_enabled", 400, VALUE_BOOLEAN, NULL, 0 },          // Functions.ECO.Mode - ECO Mode (a setting): 0 Off, 1 On
     { "winter_mode_enabled", 455, VALUE_BOOLEAN, NULL, 0 },       // Functions.WinterOperation.Mode - Winter Mode (a setting): 0 Off, 1 On
+    { "timer_enabled", 1016, VALUE_BOOLEAN, NULL, 0 },            // Various.Mode.Timer - Timer: 0 Off, 1 On (on: the mode is its timers', "Timer Economy", …)
 };
 #define EVOAIR_REGISTERS_COUNT (int)(sizeof(evoair_registers) / sizeof(evoair_registers[0]))
 
@@ -813,6 +814,7 @@ static const request_op_t request_ops[] = {
     { "mode", "mode (Stop, Economy, Comfort, Forced, Overpressure Time, Forced Time)", "set its operating mode (Various.Mode.Current), read it back, and publish the values", true },
     { "eco", "on (true, false)", "its ECO function on or off (Functions.ECO.Mode), read back, and the values published", true },
     { "winter", "on (true, false)", "its winter function on or off (Functions.WinterOperation.Mode), read back, and the values published", true },
+    { "timer", "on (true, false)", "its timers on or off (Various.Mode.Timer: run by them), read back, and the values published", true },
     { "modbus-read", "register, count (1..256) | registers [..]; input (true: FC 04)", "read registers, one at a time (an unimplemented one: its error)", false },
     { "modbus-write", "register, value (-32768..65535)", "write a holding register (FC 06), then read it back", true },
     { "cloud-check", "", "check the cloud's alarms now, and publish them", false },
@@ -825,6 +827,7 @@ static const request_op_t request_ops[] = {
 #define SETTING_MODE_REGISTER   1010 // Various.Mode.Current: MODE_NAMES
 #define SETTING_ECO_REGISTER    400  // Functions.ECO.Mode: 0 Off, 1 On
 #define SETTING_WINTER_REGISTER 455  // Functions.WinterOperation.Mode: 0 Off, 1 On
+#define SETTING_TIMER_REGISTER  1016 // Various.Mode.Timer: 0 Off, 1 On - the unit run by its timers (their mode: "Timer Economy", …)
 static const int SETTING_MODES[] = { 1, 2, 3, 4, 5, 6 }; // Stop, Economy, Comfort, Forced, Overpressure Time, Forced Time
 #define SETTING_MODES_COUNT (int)(sizeof(SETTING_MODES) / sizeof(SETTING_MODES[0]))
 
@@ -989,6 +992,8 @@ static bool request_handle(const char *op, const cJSON *request, cJSON *result, 
         return request_switch(request, SETTING_ECO_REGISTER, result, error, error_size);
     if (strcmp(op, "winter") == 0)
         return request_switch(request, SETTING_WINTER_REGISTER, result, error, error_size);
+    if (strcmp(op, "timer") == 0)
+        return request_switch(request, SETTING_TIMER_REGISTER, result, error, error_size);
     if (strcmp(op, "modbus-read") == 0)
         return request_modbus_read(request, result, error, error_size);
     if (strcmp(op, "modbus-write") == 0)

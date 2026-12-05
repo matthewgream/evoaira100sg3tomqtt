@@ -9,6 +9,7 @@
 //   evoair mode [mode]                     its operating mode: as it is, or set (Stop, Economy, Comfort, Forced, Overpressure Time, Forced Time)
 //   evoair eco [on|off]                    its ECO function: as it is, or on or off (econ too)
 //   evoair winter [on|off]                 its winter function: as it is, or on or off
+//   evoair timer [on|off]                  its timers: run by them or not, as it is, or on or off
 //   evoair modbus-list [filter]            the register map (modbus/registers.json: the unit's settings) - no device access
 //   evoair modbus-read <register…>         registers by address, name, name.* or group:<group>, through the bridge (--input: FC 04)
 //   evoair modbus-write <register> <value> a holding register: a number (in the map's units), or an enum's label (On, Off, …)
@@ -284,6 +285,7 @@ module.exports = {
         }),
         'eco': setting('eco', { help: 'its ECO function: as it is, or on or off', usage: '[on|off]', aliases: ['econ'], value: onOff('eco'), describe: (s) => (s.eco_mode_enabled == null ? '-' : s.eco_mode_enabled ? 'on' : 'off') }),
         'winter': setting('winter', { help: 'its winter function: as it is, or on or off', usage: '[on|off]', value: onOff('winter'), describe: (s) => (s.winter_mode_enabled == null ? '-' : s.winter_mode_enabled ? 'on' : 'off') }),
+        'timer': setting('timer', { help: 'its timers: run by them or not, as it is, or on or off', usage: '[on|off]', value: onOff('timer'), describe: (s) => (s.timer_enabled == null ? '-' : s.timer_enabled ? 'on' : 'off') }),
         'modbus-list': {
             help: 'the register map (no device access)',
             usage: '[filter]',

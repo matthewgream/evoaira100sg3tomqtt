@@ -47,6 +47,7 @@ and two of its settings:
 | `capacity_exhaust` | 1160 | `Measure.fan.fl_perc` | % |
 | `eco_mode_enabled` | 400 | `Functions.ECO.Mode` (ECO Mode) | `true` / `false` (a setting) |
 | `winter_mode_enabled` | 455 | `Functions.WinterOperation.Mode` (Winter Mode) | `true` / `false` (a setting) |
+| `timer_enabled` | 1016 | `Various.Mode.Timer` (Timer) | `true` / `false`: run by its timers (a setting; on, `mode` is theirs: `Timer Economy`, …) |
 
 `eco_mode_enabled` and `winter_mode_enabled` are configuration, not state: profiles that drive what the unit does
 (ECO with its ECO Temperature, 401; winter with its start temperature and fan offsets, 456-459), not a statement that
@@ -116,6 +117,7 @@ badly with more than one client), within 0.1 s of arriving.
 | `mode` | `mode`: `Stop`, `Economy`, `Comfort` or `Forced` (the panel's), or timed: `Overpressure Time`, `Forced Time` (for their timers, Functions.Over_Pressure_Timer_Time, 460: 15 min; Functions.Forced_Timer_Time, 461: 120 min; then back) | the operating mode chosen (Various.Mode.Current, 1010), read back, then the values read and published afresh: `{"register","value","readback","mode","state"}` (or `state_error`). Logged |
 | `eco` | `on`: `true` or `false` | the ECO function (Functions.ECO.Mode, 400), likewise: `{…,"on","state"}`. Logged |
 | `winter` | `on`: `true` or `false` | the winter function (Functions.WinterOperation.Mode, 455), likewise. Logged |
+| `timer` | `on`: `true` or `false` | run by its timers or not (Various.Mode.Timer, 1016), likewise. Logged |
 | `modbus-read` | `register` (+ `count`, up to 256), or `registers` (a list); `input: true` for FC 04 | each register one at a time: `{"register","value","signed"}`, or its `error` (an unimplemented one: `Illegal data address`). After a timeout it reconnects, so a late answer isn't taken for the next one's |
 | `modbus-write` | `register`, `value` (-32768..65535) | a holding register (FC 06), read back: `{"register","value","readback"}`. Logged |
 | `cloud-check` | | check the cloud's alarms now, and publish them: `{"ok","active","listed"}` (or `error`) |
@@ -133,6 +135,7 @@ it has one: `mqtt-username`, `mqtt-password`.
     evoair mode [mode]                      the operating mode, or set it: stop, economy, comfort, forced
     evoair eco [on|off]                     the ECO function, or set it (econ too)
     evoair winter [on|off]                  the winter function, or set it
+    evoair timer [on|off]                   its timers: run by them, or not
     evoair modbus-list [filter]             the register map (modbus/registers.json), no device access
     evoair modbus-read <register…>          by address, name, Fan.*, group:Fan (--input: FC 04)
     evoair modbus-write <register> <value>  a number in the map's units, or an enum's label (On, Off); checked against the
