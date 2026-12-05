@@ -6,7 +6,7 @@
 //   evoair [status]                        the bridge, the unit's Modbus, the cloud's alarm checks, the unit
 //   evoair state                           its values (evoair/state) and alarms (evoair/alarms)
 //   evoair alarms [--all]                  the alarms the cloud lists (--all: every kind, active or not)
-//   evoair mode [mode]                     its operating mode: as it is, or set (Stop, Economy, Comfort, Forced)
+//   evoair mode [mode]                     its operating mode: as it is, or set (Stop, Economy, Comfort, Forced, Overpressure Time)
 //   evoair eco [on|off]                    its ECO function: as it is, or on or off (econ too)
 //   evoair winter [on|off]                 its winter function: as it is, or on or off
 //   evoair modbus-list [filter]            the register map (modbus/registers.json: the unit's settings) - no device access
@@ -193,7 +193,7 @@ function readback(ctx, register, result) {
 // the settings by name (the bridge's mode, eco, winter): without a value, as evoair/state has it; with one, set by the bridge, which reads
 // it back and publishes the values afresh
 const SETTING_TIMEOUT = 30000; // the write, its read back, then the values (the unit's slow to answer at times)
-const SETTABLE_MODES = ['Stop', 'Economy', 'Comfort', 'Forced'];
+const SETTABLE_MODES = ['Stop', 'Economy', 'Comfort', 'Forced', 'Overpressure Time'];
 const ON_OFF = { on: true, off: false, true: true, false: false, 1: true, 0: false };
 const modeText = (s) => `${s.mode}${s.mode_extra && s.mode_extra !== 'Off' ? ` (${s.mode_extra})` : ''}`;
 
