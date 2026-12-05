@@ -108,6 +108,10 @@ static const evoair_register_t evoair_registers[] = {
     { "capacity_exhaust", 1160, VALUE_INTEGER, NULL, 0 },         // Measure.fan.fl_perc - Frånluft fläktstyrsignal, %
     { "eco_mode_enabled", 400, VALUE_BOOLEAN, NULL, 0 },          // Functions.ECO.Mode - ECO Mode (a setting): 0 Off, 1 On
     { "winter_mode_enabled", 455, VALUE_BOOLEAN, NULL, 0 },       // Functions.WinterOperation.Mode - Winter Mode (a setting): 0 Off, 1 On
+    { "cooling_boost_enabled", 430, VALUE_BOOLEAN, NULL, 0 },     // Functions.Cooling.Boost - Cooling Boost (a setting): 0 Off, 1 On
+    { "cooling_recovery_enabled", 435, VALUE_BOOLEAN, NULL, 0 },  // Functions.Cooling.Recovery - Cooling Recovery (a setting)
+    { "free_cooling_enabled", 440, VALUE_BOOLEAN, NULL, 0 },      // Functions.FreeCooling.OutdoorAir - Free Cooling (a setting)
+    { "defrosting_enabled", 450, VALUE_BOOLEAN, NULL, 0 },        // Functions.Defrosting.Mode - Defrosting (a setting)
     { "timer_enabled", 1016, VALUE_BOOLEAN, NULL, 0 },            // Various.Mode.Timer - Timer: 0 Off, 1 On (on: the mode is its timers', "Timer Economy", …)
 };
 #define EVOAIR_REGISTERS_COUNT (int)(sizeof(evoair_registers) / sizeof(evoair_registers[0]))

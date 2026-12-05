@@ -47,6 +47,10 @@ and two of its settings:
 | `capacity_exhaust` | 1160 | `Measure.fan.fl_perc` | % |
 | `eco_mode_enabled` | 400 | `Functions.ECO.Mode` (ECO Mode) | `true` / `false` (a setting) |
 | `winter_mode_enabled` | 455 | `Functions.WinterOperation.Mode` (Winter Mode) | `true` / `false` (a setting) |
+| `cooling_boost_enabled` | 430 | `Functions.Cooling.Boost` (Cooling Boost) | `true` / `false` (a setting) |
+| `cooling_recovery_enabled` | 435 | `Functions.Cooling.Recovery` (Cooling Recovery) | `true` / `false` (a setting) |
+| `free_cooling_enabled` | 440 | `Functions.FreeCooling.OutdoorAir` (Free Cooling) | `true` / `false` (a setting) |
+| `defrosting_enabled` | 450 | `Functions.Defrosting.Mode` (Defrosting) | `true` / `false` (a setting) |
 | `timer_enabled` | 1016 | `Various.Mode.Timer` (Timer) | `true` / `false`: run by its timers (a setting; on, `mode` is theirs: `Timer Economy`, …) |
 
 `eco_mode_enabled` and `winter_mode_enabled` are configuration, not state: profiles that drive what the unit does
