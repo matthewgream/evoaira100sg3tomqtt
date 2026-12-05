@@ -810,7 +810,7 @@ void evocloud_check(const time_t ts) {
 
 static const request_op_t request_ops[] = {
     { "refresh", "", "read the values now, and publish them", false },
-    { "mode", "mode (Stop, Economy, Comfort, Forced, Overpressure Time)", "set its operating mode (Various.Mode.Current), read it back, and publish the values", true },
+    { "mode", "mode (Stop, Economy, Comfort, Forced, Overpressure Time, Forced Time)", "set its operating mode (Various.Mode.Current), read it back, and publish the values", true },
     { "eco", "on (true, false)", "its ECO function on or off (Functions.ECO.Mode), read back, and the values published", true },
     { "winter", "on (true, false)", "its winter function on or off (Functions.WinterOperation.Mode), read back, and the values published", true },
     { "modbus-read", "register, count (1..256) | registers [..]; input (true: FC 04)", "read registers, one at a time (an unimplemented one: its error)", false },
@@ -819,13 +819,13 @@ static const request_op_t request_ops[] = {
 };
 
 // the settings set by name (the console's, huustool's): the operating mode chosen (Various.Mode.Current; what the unit is doing is mode,
-// Measure.op_mode.current), and its ECO and winter functions. The modes as the unit's panel offers them, and its overpressure (Overpressure
-// Time: overpressure for Functions.Over_Pressure_Timer_Time, 460 - 15 min - then back) - the others are the unit's own (timers, external
-// inputs); modbus-write still writes any
+// Measure.op_mode.current), and its ECO and winter functions. The modes as the unit's panel and its cloud offer them, and their timed
+// ones (Overpressure Time: for Functions.Over_Pressure_Timer_Time, 460 - 15 min; Forced Time: for Functions.Forced_Timer_Time, 461 - 120
+// min; then back) - the others are the unit's own (its timers' programmes, external inputs); modbus-write still writes any
 #define SETTING_MODE_REGISTER   1010 // Various.Mode.Current: MODE_NAMES
 #define SETTING_ECO_REGISTER    400  // Functions.ECO.Mode: 0 Off, 1 On
 #define SETTING_WINTER_REGISTER 455  // Functions.WinterOperation.Mode: 0 Off, 1 On
-static const int SETTING_MODES[] = { 1, 2, 3, 4, 5 }; // Stop, Economy, Comfort, Forced, Overpressure Time
+static const int SETTING_MODES[] = { 1, 2, 3, 4, 5, 6 }; // Stop, Economy, Comfort, Forced, Overpressure Time, Forced Time
 #define SETTING_MODES_COUNT (int)(sizeof(SETTING_MODES) / sizeof(SETTING_MODES[0]))
 
 // one register: {"register","value","signed"} or {"register","error"}; false if the connection itself failed (no answer from the unit)

@@ -113,7 +113,7 @@ badly with more than one client), within 0.1 s of arriving.
 | `ping` | | name, host, uptime, and how the unit's Modbus and the cloud checks are doing (`link`) |
 | `describe` | | the ops, their arguments, which write |
 | `refresh` | | read the values now, publish them, and return them |
-| `mode` | `mode`: `Stop`, `Economy`, `Comfort` or `Forced` (the panel's), or `Overpressure Time` (overpressure for its timer, Functions.Over_Pressure_Timer_Time, 460: 15 min, then back) | the operating mode chosen (Various.Mode.Current, 1010), read back, then the values read and published afresh: `{"register","value","readback","mode","state"}` (or `state_error`). Logged |
+| `mode` | `mode`: `Stop`, `Economy`, `Comfort` or `Forced` (the panel's), or timed: `Overpressure Time`, `Forced Time` (for their timers, Functions.Over_Pressure_Timer_Time, 460: 15 min; Functions.Forced_Timer_Time, 461: 120 min; then back) | the operating mode chosen (Various.Mode.Current, 1010), read back, then the values read and published afresh: `{"register","value","readback","mode","state"}` (or `state_error`). Logged |
 | `eco` | `on`: `true` or `false` | the ECO function (Functions.ECO.Mode, 400), likewise: `{…,"on","state"}`. Logged |
 | `winter` | `on`: `true` or `false` | the winter function (Functions.WinterOperation.Mode, 455), likewise. Logged |
 | `modbus-read` | `register` (+ `count`, up to 256), or `registers` (a list); `input: true` for FC 04 | each register one at a time: `{"register","value","signed"}`, or its `error` (an unimplemented one: `Illegal data address`). After a timeout it reconnects, so a late answer isn't taken for the next one's |
