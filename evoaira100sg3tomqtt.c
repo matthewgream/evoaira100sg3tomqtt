@@ -64,6 +64,8 @@
 #define EVOCLOUD_URL_DEFAULT       "https://evocloud.acetec.se/evocloud"
 #define EVOCLOUD_EQUIPMENT_DEFAULT 288
 #define EVOCLOUD_INTERVAL_DEFAULT  10800 // every 3 h
+#define CLOCK_INTERVAL_DEFAULT     86400 // the unit's clock set this often (and at the start); 0: not
+#define CLOCK_REGISTER             5121  // System_settings.SetTime.Epoch: set only (reads 0), 32 bits, low word first (5121, 5122)
 #define EVOCLOUD_INTERVAL_MINIMUM  600   // a login each check: not more often than every 10 min
 #define EVOCLOUD_TIMEOUT           20    // seconds, a request (10 to connect)
 #define EVOCLOUD_PAGE_MAXIMUM      (1024 * 1024)
@@ -205,6 +207,8 @@ const struct option config_options[] = {
     { "evocloud-password", required_argument, 0, 0 },  // evocloud (in the startup line only as set)
     { "evocloud-interval", required_argument, 0, 0 },  // evocloud
     { "evocloud-topic", required_argument, 0, 0 },     // evocloud
+    { "clock-interval", required_argument, 0, 0 },     // clock
+    { "clock-zone", required_argument, 0, 0 },         // clock
     { "debug", required_argument, 0, 0 },              // debug
     { 0, 0, 0, 0 },
 };
@@ -228,6 +232,8 @@ int evocloud_interval;
 char evocloud_topic_default[128];
 const char *evocloud_topic;
 bool evocloud_enabled = false;
+int clock_interval;
+const char *clock_zone;
 
 bool config(const int argc, const char *argv[]) {
     if (!config_load(CONFIG_FILE_DEFAULT, argc, argv, config_options))
@@ -268,6 +274,12 @@ bool config(const int argc, const char *argv[]) {
     snprintf(evocloud_topic_default, sizeof(evocloud_topic_default), "%s/alarms", mqtt_topic);
     evocloud_topic = config_get_string("evocloud-topic", evocloud_topic_default);
     evocloud_enabled = *evocloud_email != '\0' && *evocloud_password != '\0' && evocloud_interval > 0;
+    clock_interval = config_get_integer("clock-interval", CLOCK_INTERVAL_DEFAULT);
+    clock_zone = config_get_string("clock-zone", "");
+    if (*clock_zone != '\0') { // the house's, if not the host's
+        setenv("TZ", clock_zone, 1);
+        tzset();
+    }
     return true;
 }
 
@@ -817,6 +829,7 @@ static const request_op_t request_ops[] = {
     { "timer", "on (true, false)", "its timers on or off (Various.Mode.Timer: run by them), read back, and the values published", true },
     { "modbus-read", "register, count (1..256) | registers [..]; input (true: FC 04)", "read registers, one at a time (an unimplemented one: its error)", false },
     { "modbus-write", "register, value (-32768..65535)", "write a holding register (FC 06), then read it back", true },
+    { "clock", "", "set the unit's clock (its timers run on it) to the local time now - as it is every clock-interval", true },
     { "cloud-check", "", "check the cloud's alarms now, and publish them", false },
 };
 
@@ -930,6 +943,49 @@ static bool evoair_write(const int address, const int value, cJSON *result, char
     return ok;
 }
 
+// The unit's clock (its timers run on it): set to the local time (the host's zone, or clock-zone), as seconds since 1970 - the unit
+// shows and runs on the epoch as given, with no zone of its own (System_settings.SetTime.GMT, 5120, changes nothing seen). Both words
+// at once (FC 16); else one at a time (FC 06, low then high: that works too). Can't be read back: the register reads 0.
+time_t clock_set_last = 0, clock_next = 0;
+char clock_error[128] = "";
+static bool clock_set(cJSON *result, char *error, const size_t error_size) {
+    const time_t now = time(NULL);
+    struct tm tm;
+    localtime_r(&now, &tm);
+    const long long local = (long long)now + tm.tm_gmtoff;
+    const uint16_t words[2] = { (uint16_t)(local & 0xFFFF), (uint16_t)((local >> 16) & 0xFFFF) };
+    modbus_t *ctx = evoair_open();
+    if (ctx == NULL) {
+        snprintf(error, error_size, "can't connect to %s:%d: %s", evoair_host, evoair_port, evoair_error);
+        return false;
+    }
+    bool ok = modbus_write_registers(ctx, CLOCK_REGISTER, 2, words) == 2;
+    const char *how = "FC 16";
+    if (!ok) {
+        ok = modbus_write_register(ctx, CLOCK_REGISTER, words[0]) == 1 && modbus_write_register(ctx, CLOCK_REGISTER + 1, words[1]) == 1;
+        how = "FC 06";
+        if (!ok)
+            snprintf(error, error_size, "register %d: %s", CLOCK_REGISTER, modbus_strerror(errno));
+    }
+    evoair_close(ctx);
+    if (!ok)
+        return false;
+    char text[32];
+    strftime(text, sizeof(text), "%Y-%m-%d %H:%M:%S", &tm);
+    clock_set_last = now;
+    if (result != NULL) {
+        cJSON_AddStringToObject(result, "time", text);
+        cJSON_AddNumberToObject(result, "offset", (double)tm.tm_gmtoff);
+        cJSON_AddStringToObject(result, "how", how);
+    }
+    printf("evoair: clock set to %s (%s, UTC%+ld s, %s)\n", text, tm.tm_zone, (long)tm.tm_gmtoff, how);
+    return true;
+}
+
+static bool request_clock(cJSON *result, char *error, const size_t error_size) {
+    return clock_set(result, error, error_size);
+}
+
 static bool request_modbus_write(const cJSON *request, cJSON *result, char *error, const size_t error_size) {
     int address, value;
     if (!request_integer(request, "register", 0, 65535, &address, error, error_size) || !request_integer(request, "value", -32768, 65535, &value, error, error_size))
@@ -996,6 +1052,8 @@ static bool request_handle(const char *op, const cJSON *request, cJSON *result, 
         return request_switch(request, SETTING_TIMER_REGISTER, result, error, error_size);
     if (strcmp(op, "modbus-read") == 0)
         return request_modbus_read(request, result, error, error_size);
+    if (strcmp(op, "clock") == 0)
+        return request_clock(result, error, error_size);
     if (strcmp(op, "modbus-write") == 0)
         return request_modbus_write(request, result, error, error_size);
     if (strcmp(op, "cloud-check") == 0) {
@@ -1032,6 +1090,12 @@ static void request_ping_link(cJSON *result) {
         cJSON_AddNumberToObject(modbus, "failing_since", (double)evoair_failing_since);
         cJSON_AddStringToObject(modbus, "error", evoair_error);
     }
+    cJSON *clock = cJSON_AddObjectToObject(link, "clock");
+    cJSON_AddNumberToObject(clock, "interval", clock_interval);
+    if (clock_set_last != 0)
+        cJSON_AddNumberToObject(clock, "last", (double)clock_set_last);
+    if (clock_error[0] != '\0')
+        cJSON_AddStringToObject(clock, "error", clock_error);
     cJSON *cloud = cJSON_AddObjectToObject(link, "cloud");
     cJSON_AddBoolToObject(cloud, "enabled", evocloud_enabled);
     if (evocloud_enabled) {
@@ -1063,6 +1127,8 @@ void execute(volatile bool *running) {
         printf("evocloud: the alarms every %d seconds (%s, equipment %d), topic='%s'\n", evocloud_interval, evocloud_url, evocloud_equipment, evocloud_topic);
     else
         printf("evocloud: the alarms aren't checked (no evocloud-email and evocloud-password, or evocloud-interval 0)\n");
+    if (clock_interval > 0)
+        printf("clock: the unit's set to the local time (%s) at the start and every %d seconds\n", *clock_zone ? clock_zone : "the host's zone", clock_interval);
     evocloud_running = running;
     while (*running) {
         const time_t now = time(NULL), next = (now / interval + 1) * interval;
@@ -1080,6 +1146,14 @@ void execute(volatile bool *running) {
         } else if (evoair_failing_since == 0) {
             fprintf(stderr, "evoair: can't be read (%s:%d: %s), will retry every %d seconds\n", evoair_host, evoair_port, evoair_error, interval);
             evoair_failing_since = next;
+        }
+        if (clock_interval > 0 && *running && evoair_failing_since == 0 && time(NULL) >= clock_next) {
+            if (clock_set(NULL, clock_error, sizeof(clock_error)))
+                clock_next = time(NULL) + clock_interval, clock_error[0] = '\0';
+            else {
+                fprintf(stderr, "evoair: clock: %s (again next read)\n", clock_error);
+                clock_next = time(NULL) + interval;
+            }
         }
         if (evocloud_enabled && *running && time(NULL) >= evocloud_next) {
             evocloud_check(time(NULL));

@@ -118,6 +118,7 @@ badly with more than one client), within 0.1 s of arriving.
 | `eco` | `on`: `true` or `false` | the ECO function (Functions.ECO.Mode, 400), likewise: `{…,"on","state"}`. Logged |
 | `winter` | `on`: `true` or `false` | the winter function (Functions.WinterOperation.Mode, 455), likewise. Logged |
 | `timer` | `on`: `true` or `false` | run by its timers or not (Various.Mode.Timer, 1016), likewise. Logged |
+| `clock` | - | set the unit's clock to the local time now (as it is at the start and every `clock-interval`). Logged |
 | `modbus-read` | `register` (+ `count`, up to 256), or `registers` (a list); `input: true` for FC 04 | each register one at a time: `{"register","value","signed"}`, or its `error` (an unimplemented one: `Illegal data address`). After a timeout it reconnects, so a late answer isn't taken for the next one's |
 | `modbus-write` | `register`, `value` (-32768..65535) | a holding register (FC 06), read back: `{"register","value","readback"}`. Logged |
 | `cloud-check` | | check the cloud's alarms now, and publish them: `{"ok","active","listed"}` (or `error`) |
@@ -211,3 +212,11 @@ and the alarms, above.
 ## License
 
 CC BY-NC-SA 4.0 — see [LICENSE](LICENSE).
+
+## The unit's clock
+
+Its timers run on its own clock, which drifts (2 h 40 min fast, found 2026-12-05) and has no summer time. The bridge sets it at the
+start and every `clock-interval` (default 86400 s; 0: not) to the local time - the host's zone, or `clock-zone` (e.g.
+`Europe/Stockholm`) - as seconds since 1970: the unit shows, and runs its timers on, the epoch as given, with no zone of its own
+(`System_settings.SetTime.GMT`, 5120, changed nothing seen). The register (`System_settings.SetTime.Epoch`, 5121-5122, low word
+first) is set only: it reads 0, so the time set is logged, and `ping` has when (`link.clock`).
