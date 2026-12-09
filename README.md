@@ -4,7 +4,8 @@ EvoAir A100S G3 to MQTT. Reads the live values of an Acetec EvoAir A100S G3 vent
 with its own Modbus TCP interface) every interval, and publishes them to an MQTT broker as one JSON object: the
 operating mode, the supply, exhaust and outdoor air temperatures, the supply and exhaust fan capacities, and whether
 its ECO and winter functions are enabled. And, every few hours, its alarms, which it reports only to Acetec's cloud
-(evocloud): it logs in there, reads the alarm list, and publishes it (see [The cloud's alarms](#the-clouds-alarms)).
+(evocloud): it logs in there, reads the alarm list, and publishes it (see [The cloud's alarms](#the-clouds-alarms));
+and, in the same login, its timers (see [The cloud's timers](#the-clouds-timers)).
 And it takes requests over MQTT - its mode, ECO and winter set by name, the unit's registers read and written directly,
 its values afresh, a cloud check now - which its command line tool, `evoair` (on its own, or in `huustool`), uses (see [Requests](#requests)).
 
@@ -84,7 +85,9 @@ minute's read, the daemon:
    With none listed the page has no table, and its *Alarms* tab no count (`Alarms <span class="label ...">N</span>`
    while any are): no table with no count is "none"; no table with a count is an error, so a changed page isn't
    taken for "none";
-3. gets `<evocloud-url>/logout/`.
+3. gets `<evocloud-url>/equipment/timers/<evocloud-equipment>/` and reads its timers (see
+   [The cloud's timers](#the-clouds-timers));
+4. gets `<evocloud-url>/logout/`.
 
 Only those pages: never one of the page's links (its *Acknowledge*), never the cloud's control API. Cookies are held in
 memory for the one check. evocloud.acetec.se sends its certificate without the intermediate that issued it (Certum DV
@@ -106,6 +109,27 @@ fails publishes `{"ts":...,"ok":false,"error":"login refused (HTTP 200)"}` inste
 change, when a check fails, and when one succeeds again. Off without a login (`evocloud-email`, `evocloud-password`)
 or with `evocloud-interval` 0; at least 600 seconds apart.
 
+## The cloud's timers
+
+The unit's week (its timers: at a time, on a day or days, go to a mode - while it's run by them, `timer_enabled`,
+Various.Mode.Timer, 1016) isn't in any Modbus register known either: the cloud keeps it, on the equipment's *Timers*
+page. Each check reads that page too, in the same login: its table under the `Day(s)` heading, a row a timer - its
+number, day(s), time, mode, and whether it's active (`Active`), then its edit link (never followed). A page without the
+table but with its *New timer* button is "none"; one without either is an error.
+
+Published, retained (QoS 1), to `evocloud-timers-topic` (`<mqtt-topic>/timers`), each as the cloud shows it - `days`
+a day (`Saturday`), or `Weekdays`, `Weekends`, `All days`; `mode` `Economy`, `Comfort`, `Forced`, `Off`, ...:
+
+```
+evoair/timers {"ts":1796839968,"ok":true,"count":2,"timers":[{"number":1,"days":"Saturday","time":"14:35","mode":"Forced",
+  "active":true},{"number":2,"days":"Saturday","time":"14:40","mode":"Economy","active":true}]}
+```
+
+They run on the unit's clock (set to the local time: `clock-interval`). A check that can't read them publishes
+`{"ts":...,"ok":false,"error":"..."}` - the alarms' error, if the login failed; on its own, the alarms are still
+published. A line is logged when the timers change, when they can't be read (the alarms read), and when they can be
+again.
+
 ## Requests
 
 `<mqtt-topic>/request` takes `{"id":"…","op":"…",…}`, answered on `<mqtt-topic>/response` with
@@ -125,7 +149,7 @@ badly with more than one client), within 0.1 s of arriving.
 | `clock` | - | set the unit's clock to the local time now (as it is at the start and every `clock-interval`). Logged |
 | `modbus-read` | `register` (+ `count`, up to 256), or `registers` (a list); `input: true` for FC 04 | each register one at a time: `{"register","value","signed"}`, or its `error` (an unimplemented one: `Illegal data address`). After a timeout it reconnects, so a late answer isn't taken for the next one's |
 | `modbus-write` | `register`, `value` (-32768..65535) | a holding register (FC 06), read back: `{"register","value","readback"}`. Logged |
-| `cloud-check` | | check the cloud's alarms now, and publish them: `{"ok","active","listed"}` (or `error`) |
+| `cloud-check` | | check the cloud's alarms and timers now, and publish them: `{"ok","active","listed","timers"}` (or `error`; `timers_error`) |
 
 `requests=read` refuses the writes, `requests=none` takes no requests at all; `all` by default. A broker login, if
 it has one: `mqtt-username`, `mqtt-password`.
@@ -135,8 +159,9 @@ it has one: `mqtt-username`, `mqtt-password`.
 `evoair.js` - `huustool evoair <command>`, or on its own, `./evoair.js <command>` (after `npm install`):
 
     evoair [status]                         the daemon, the unit's Modbus, the cloud checks, the unit, any alarm
-    evoair state                            its values and its alarms
+    evoair state                            its values, its timers and its alarms
     evoair alarms [--all]                   the alarms the cloud lists (--all: every kind)
+    evoair timers                           the timers the cloud lists (day(s), time, mode; active or not)
     evoair mode [mode]                      the operating mode, or set it: stop, economy, comfort, forced
     evoair eco [on|off]                     the ECO function, or set it (econ too)
     evoair winter [on|off]                  the winter function, or set it
@@ -200,6 +225,7 @@ Every setting is a config-file `key=value` **and** an equivalent `--key value` c
 | `evocloud-password` | (none) | its password (in the startup line only as `(set)`) |
 | `evocloud-interval` | `10800` | seconds between alarm checks (0: none; at least 600) |
 | `evocloud-topic` | `<mqtt-topic>/alarms` | topic for the alarms (retained) |
+| `evocloud-timers-topic` | `<mqtt-topic>/timers` | topic for the timers (retained) |
 | `debug` | `false` | each message, and each failed read |
 
 ## Output (MQTT)
@@ -211,7 +237,7 @@ evoair/state {"ts":1795888500,"mode":"Economy","mode_extra":"Off","temperature_s
   "temperature_outdoor":1.7,"capacity_supply":27,"capacity_exhaust":25,"eco_mode_enabled":true,"winter_mode_enabled":true}
 ```
 
-and the alarms, above.
+and the alarms and the timers, above.
 
 ## License
 

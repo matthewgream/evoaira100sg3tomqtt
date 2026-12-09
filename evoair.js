@@ -4,8 +4,9 @@
 // evoair: the EvoAir A100S G3 ventilation unit, through evoaira100sg3tomqtt - a huustool tool, and on its own: ./evoair.js <command>.
 //
 //   evoair [status]                        the bridge, the unit's Modbus, the cloud's alarm checks, the unit
-//   evoair state                           its values (evoair/state) and alarms (evoair/alarms)
+//   evoair state                           its values (evoair/state), timers (evoair/timers) and alarms (evoair/alarms)
 //   evoair alarms [--all]                  the alarms the cloud lists (--all: every kind, active or not)
+//   evoair timers                          the timers the cloud lists (a day or days, a time, a mode; active or not)
 //   evoair mode [mode]                     its operating mode: as it is, or set (Stop, Economy, Comfort, Forced, Overpressure Time, Forced Time)
 //   evoair eco [on|off]                    its ECO function: as it is, or on or off (econ too)
 //   evoair winter [on|off]                 its winter function: as it is, or on or off
@@ -13,7 +14,7 @@
 //   evoair modbus-list [filter]            the register map (modbus/registers.json: the unit's settings) - no device access
 //   evoair modbus-read <register…>         registers by address, name, name.* or group:<group>, through the bridge (--input: FC 04)
 //   evoair modbus-write <register> <value> a holding register: a number (in the map's units), or an enum's label (On, Off, …)
-//   evoair cloud-check                     have the bridge check the cloud's alarms now
+//   evoair cloud-check                     have the bridge check the cloud's alarms and timers now
 //
 // Each command that asks the bridge has its op's name (describe lists them). The unit is read and written only by the bridge, on its
 // one connection (the unit copes badly with more than one), between its readings. mode, eco and winter are the bridge's own: it writes
@@ -115,14 +116,19 @@ function present(register, raw) {
 
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
+function timerText(t) {
+    return `${t.days} ${t.time} ${t.mode}${t.active ? '' : ' (not active)'}`;
+}
+
 function alarmText(a) {
     return `${a.level || ''} ${a.name}${a.time ? ` at ${a.time}` : ''}${a.acknowledged ? ` (acknowledged ${a.acknowledged})` : a.active ? ', not acknowledged' : ''}`.trim();
 }
 
 async function status(ctx) {
-    const [{ checks, ping }, topics] = await Promise.all([ctx.bridgeStatus(module.exports), ctx.snapshot([`${PREFIX}/state`, `${PREFIX}/alarms`])]);
+    const [{ checks, ping }, topics] = await Promise.all([ctx.bridgeStatus(module.exports), ctx.snapshot([`${PREFIX}/state`, `${PREFIX}/alarms`, `${PREFIX}/timers`])]);
     const state = topics.get(`${PREFIX}/state`),
-        alarms = topics.get(`${PREFIX}/alarms`);
+        alarms = topics.get(`${PREFIX}/alarms`),
+        timers = topics.get(`${PREFIX}/timers`);
     const modbus = ping?.link?.modbus;
     if (modbus) {
         if (modbus.ok) checks.push({ what: 'modbus', level: 'ok', text: `${modbus.device}: read ${ctx.fmt.since(modbus.last)}` });
@@ -143,6 +149,15 @@ async function status(ctx) {
                 },
             })
         );
+    if (cloud?.enabled !== false) {
+        if (!timers) checks.push({ what: 'timers', level: 'off', text: 'no evoair/timers' });
+        else if (timers.value.ok === false) checks.push({ what: 'timers', level: 'warn', text: `can't be read (${ctx.fmt.since(timers.ts)}): ${timers.value.error}` });
+        else {
+            const list = timers.value.timers || [],
+                active = list.filter((t) => t.active).length;
+            checks.push({ what: 'timers', level: 'ok', text: `${list.length ? `${list.length} (${active} active)` : 'none'}, read ${ctx.fmt.since(timers.ts)}` });
+        }
+    }
     const s = state?.value;
     if (s && typeof s === 'object') {
         const reserve = s.mode_extra === 'ReserveRun' || (s.capacity_supply === 0 && s.mode !== 'Stop' && s.mode !== 'Standby');
@@ -156,7 +171,7 @@ async function status(ctx) {
     return checks;
 }
 
-function showState(ctx, { state, alarms }) {
+function showState(ctx, { state, alarms, timers }) {
     const { C, fmt } = ctx;
     if (state) {
         ctx.print(`${C.bold}evoair/state${C.reset}  ${C.dim}${fmt.since(state.ts)}${C.reset}`);
@@ -166,6 +181,12 @@ function showState(ctx, { state, alarms }) {
         ctx.print(`  outdoor      ${state.temperature_outdoor} °C`);
         ctx.print(`  settings     ECO ${state.eco_mode_enabled ? 'on' : 'off'}, winter ${state.winter_mode_enabled ? 'on' : 'off'}`);
     } else ctx.print(`${C.dim}no evoair/state retained${C.reset}`);
+    if (timers) {
+        ctx.print(`${C.bold}evoair/timers${C.reset}  ${C.dim}${fmt.since(timers.ts)}${C.reset}${state?.timer_enabled != null ? `  run by them: ${state.timer_enabled ? 'on' : 'off'}` : ''}`);
+        if (timers.ok === false) ctx.print(`  ${ctx.level('warn', `can't be read: ${timers.error}`)}`);
+        else if (!(timers.timers || []).length) ctx.print('  none');
+        else for (const t of timers.timers) ctx.print(`  #${t.number}  ${timerText(t)}`);
+    }
     if (alarms) {
         ctx.print(`${C.bold}evoair/alarms${C.reset}  ${C.dim}${fmt.since(alarms.ts)}${C.reset}`);
         if (alarms.ok === false) ctx.print(`  ${ctx.level('bad', `the check failed: ${alarms.error}`)}`);
@@ -251,10 +272,10 @@ module.exports = {
     status,
     commands: {
         'state': {
-            help: 'its values and its alarms',
+            help: 'its values, its timers and its alarms',
             run: async (ctx) => {
-                const t = await ctx.snapshot([`${PREFIX}/state`, `${PREFIX}/alarms`]);
-                return { state: t.get(`${PREFIX}/state`)?.value ?? null, alarms: t.get(`${PREFIX}/alarms`)?.value ?? null };
+                const t = await ctx.snapshot([`${PREFIX}/state`, `${PREFIX}/alarms`, `${PREFIX}/timers`]);
+                return { state: t.get(`${PREFIX}/state`)?.value ?? null, alarms: t.get(`${PREFIX}/alarms`)?.value ?? null, timers: t.get(`${PREFIX}/timers`)?.value ?? null };
             },
             show: showState,
         },
@@ -271,6 +292,20 @@ module.exports = {
                 ctx.print(`${ctx.C.dim}checked ${ctx.fmt.since(alarms.ts)}${ctx.C.reset}`);
                 if (!rows.length) return ctx.print('none active');
                 ctx.table([{ title: 'id', align: 'right' }, { title: '' }, { title: 'alarm' }, { title: 'level' }, { title: 'time (the unit)' }, { title: 'acknowledged' }], rows);
+            },
+        },
+        'timers': {
+            help: 'the timers the cloud lists (a day or days, a time, a mode)',
+            run: async (ctx) => (await ctx.retained(`${PREFIX}/timers`)) ?? null,
+            show: (ctx, timers) => {
+                if (!timers) return ctx.print('no evoair/timers retained');
+                if (timers.ok === false) return ctx.print(ctx.level('bad', `the check ${ctx.fmt.since(timers.ts)} couldn't read them: ${timers.error}`));
+                ctx.print(`${ctx.C.dim}read ${ctx.fmt.since(timers.ts)}${ctx.C.reset}`);
+                if (!(timers.timers || []).length) return ctx.print('none');
+                ctx.table(
+                    [{ title: '#', align: 'right' }, { title: 'day(s)' }, { title: 'time' }, { title: 'mode' }, { title: '' }],
+                    timers.timers.map((t) => [String(t.number), t.days, t.time, t.mode, t.active ? ctx.level('ok', 'active') : ctx.level('off', 'not active')])
+                );
             },
         },
         'mode': setting('mode', {
@@ -341,6 +376,8 @@ module.exports = {
                 if (!r.ok) return ctx.print(ctx.level('bad', `the check failed: ${r.error}`));
                 const listed = r.listed > r.active ? ` (the cloud lists ${r.listed}: raised again)` : '';
                 ctx.print(`checked: ${r.active ? `${r.active} alarm${r.active > 1 ? 's' : ''} active${listed}` : 'no alarms'}`);
+                if (r.timers != null) ctx.print(`timers: ${r.timers || 'none'}`);
+                else if (r.timers_error) ctx.print(ctx.level('warn', `timers: can't be read: ${r.timers_error}`));
             },
         },
     },

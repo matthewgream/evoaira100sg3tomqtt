@@ -7,7 +7,8 @@
  * are enabled (settings) - and publish them as one JSON object, to <mqtt-topic>/state.
  *
  * And every evocloud-interval, its alarms: the unit reports them to Acetec's cloud (evocloud), and no Modbus register for them is known,
- * so log in there, read the equipment's alarm list, log out, and publish the list (retained), to <mqtt-topic>/alarms. Read-only there:
+ * so log in there, read the equipment's alarm list, log out, and publish the list (retained), to <mqtt-topic>/alarms. And, in the same
+ * login, its timers (the week's: a day or days, a time, a mode - only the cloud has them), to <mqtt-topic>/timers. Read-only there:
  * nothing is acknowledged or set in the cloud
  *
  * And requests (the house's huustool protocol): <mqtt-topic>/request -> <mqtt-topic>/response - ping, describe, refresh, the unit's
@@ -211,6 +212,7 @@ const struct option config_options[] = {
     { "evocloud-password", required_argument, 0, 0 },  // evocloud (in the startup line only as set)
     { "evocloud-interval", required_argument, 0, 0 },  // evocloud
     { "evocloud-topic", required_argument, 0, 0 },     // evocloud
+    { "evocloud-timers-topic", required_argument, 0, 0 }, // evocloud
     { "clock-interval", required_argument, 0, 0 },     // clock
     { "clock-zone", required_argument, 0, 0 },         // clock
     { "debug", required_argument, 0, 0 },              // debug
@@ -235,6 +237,8 @@ const char *evocloud_password;
 int evocloud_interval;
 char evocloud_topic_default[128];
 const char *evocloud_topic;
+char evocloud_timers_topic_default[128];
+const char *evocloud_timers_topic;
 bool evocloud_enabled = false;
 int clock_interval;
 const char *clock_zone;
@@ -277,6 +281,8 @@ bool config(const int argc, const char *argv[]) {
         evocloud_interval = EVOCLOUD_INTERVAL_MINIMUM;
     snprintf(evocloud_topic_default, sizeof(evocloud_topic_default), "%s/alarms", mqtt_topic);
     evocloud_topic = config_get_string("evocloud-topic", evocloud_topic_default);
+    snprintf(evocloud_timers_topic_default, sizeof(evocloud_timers_topic_default), "%s/timers", mqtt_topic);
+    evocloud_timers_topic = config_get_string("evocloud-timers-topic", evocloud_timers_topic_default);
     evocloud_enabled = *evocloud_email != '\0' && *evocloud_password != '\0' && evocloud_interval > 0;
     clock_interval = config_get_integer("clock-interval", CLOCK_INTERVAL_DEFAULT);
     clock_zone = config_get_string("clock-zone", "");
@@ -407,6 +413,7 @@ bool evoair_publish(const time_t ts) {
 #define EVOCLOUD_LISTED_MAXIMUM 32 // alarms listed at once
 #define EVOCLOUD_OTHERS_MAXIMUM 16 // names not among the kinds: remembered (until a restart), so that each of them clears too
 #define EVOCLOUD_FIELD_MAXIMUM  96
+#define EVOCLOUD_TIMERS_MAXIMUM 32 // timers listed
 
 typedef struct {
     char level[EVOCLOUD_FIELD_MAXIMUM]; // B-Larm, ...
@@ -417,6 +424,21 @@ typedef struct {
 
 evocloud_alarm_t evocloud_listed[EVOCLOUD_LISTED_MAXIMUM];
 int evocloud_listed_count = 0;
+
+// a timer: at its time, on its day(s), the unit goes to its mode (while its timers are on: Various.Mode.Timer, 1016) - each as the cloud
+// shows it ("Saturday", "14:35", "Forced", "Active")
+typedef struct {
+    int number;
+    char days[EVOCLOUD_FIELD_MAXIMUM];
+    char time[EVOCLOUD_FIELD_MAXIMUM];
+    char mode[EVOCLOUD_FIELD_MAXIMUM];
+    char state[EVOCLOUD_FIELD_MAXIMUM]; // "Active", or not
+} evocloud_timer_t;
+
+evocloud_timer_t evocloud_timers[EVOCLOUD_TIMERS_MAXIMUM];
+int evocloud_timers_count = 0;
+bool evocloud_timers_ok = false; // the last check read them
+char evocloud_timers_error[256] = "";
 char evocloud_others[EVOCLOUD_OTHERS_MAXIMUM][EVOCLOUD_FIELD_MAXIMUM];
 int evocloud_others_count = 0;
 char evocloud_error[256] = "";
@@ -592,9 +614,61 @@ bool evocloud_parse(const char *page) {
     return true;
 }
 
-// a check: log in, read the alarm list, log out. true with the list in evocloud_listed; false with evocloud_error
+// the timers: the table under its "Day(s)" heading, a row a timer - its number, day(s), time, mode, whether it's active, and its edit
+// link. With none, a page without the table but with its New timer button is taken for none (one without either isn't the page). true,
+// with evocloud_timers; false with evocloud_timers_error
+bool evocloud_timers_parse(const char *page) {
+    evocloud_timers_count = 0;
+    if (strstr(page, "/logout/") == NULL) {
+        snprintf(evocloud_timers_error, sizeof(evocloud_timers_error), "timers page: not logged in");
+        return false;
+    }
+    const char *heading = strstr(page, "<th>Day(s)</th>");
+    const char *end = heading != NULL ? strstr(heading, "</table>") : NULL;
+    if (end == NULL) {
+        if (strstr(page, "New timer") != NULL)
+            return true; // none
+        snprintf(evocloud_timers_error, sizeof(evocloud_timers_error), "timers page: no timer table");
+        return false;
+    }
+    for (const char *row = strstr(heading, "<tr"); row != NULL && row < end && evocloud_timers_count < EVOCLOUD_TIMERS_MAXIMUM; row = strstr(row + 3, "<tr")) {
+        const char *row_end = strstr(row, "</tr>");
+        if (row_end == NULL || row_end > end)
+            row_end = end;
+        char cells[5][EVOCLOUD_FIELD_MAXIMUM];
+        int cells_count = 0;
+        for (const char *cell = strstr(row, "<td"); cell != NULL && cell < row_end && cells_count < 5; cell = strstr(cell + 3, "<td")) {
+            const char *content = strchr(cell, '>');
+            if (content == NULL || content >= row_end)
+                break;
+            const char *content_end = strstr(content, "</td>");
+            if (content_end == NULL || content_end > row_end)
+                content_end = row_end;
+            html_text(content + 1, content_end, cells[cells_count], sizeof(cells[0]));
+            cells_count++;
+        }
+        if (cells_count == 5 && isdigit((unsigned char)cells[0][0])) {
+            evocloud_timer_t *timer = &evocloud_timers[evocloud_timers_count++];
+            timer->number = atoi(cells[0]);
+            snprintf(timer->days, sizeof(timer->days), "%s", cells[1]);
+            snprintf(timer->time, sizeof(timer->time), "%s", cells[2]);
+            snprintf(timer->mode, sizeof(timer->mode), "%s", cells[3]);
+            snprintf(timer->state, sizeof(timer->state), "%s", cells[4]);
+        }
+    }
+    return true;
+}
+
+bool evocloud_timer_active(const evocloud_timer_t *timer) {
+    return strcasecmp(timer->state, "Active") == 0;
+}
+
+// a check: log in, read the alarm list and the timers, log out. true with the list in evocloud_listed; false with evocloud_error. The
+// timers: evocloud_timers_ok, with evocloud_timers or evocloud_timers_error
 bool evocloud_fetch(void) {
     bool fetched = false;
+    evocloud_timers_ok = false;
+    evocloud_timers_error[0] = '\0';
     evocloud_page_t page = { calloc(1, 1), 0 };
     CURL *curl = curl_easy_init();
     do {
@@ -656,12 +730,24 @@ bool evocloud_fetch(void) {
             else
                 fetched = evocloud_parse(page.data);
         }
+        char alarms_error[sizeof(evocloud_error)]; // the alarms' (the requests after this write theirs there)
+        memcpy(alarms_error, evocloud_error, sizeof(alarms_error));
+        snprintf(url, sizeof(url), "%s/equipment/timers/%d/", evocloud_url, evocloud_equipment);
+        if (!evocloud_request(curl, "timers page", url, NULL, NULL, &page, &status))
+            memcpy(evocloud_timers_error, evocloud_error, sizeof(evocloud_timers_error));
+        else if (status != 200)
+            snprintf(evocloud_timers_error, sizeof(evocloud_timers_error), "timers page: HTTP %ld", status);
+        else
+            evocloud_timers_ok = evocloud_timers_parse(page.data);
         snprintf(url, sizeof(url), "%s/logout/", evocloud_url);
         evocloud_request(curl, "logout", url, NULL, NULL, &page, &status); // whatever it says: the check is done
+        memcpy(evocloud_error, alarms_error, sizeof(evocloud_error));
     } while (false);
     if (curl != NULL)
         curl_easy_cleanup(curl);
     free(page.data);
+    if (!evocloud_timers_ok && evocloud_timers_error[0] == '\0') // not reached: the login's error
+        memcpy(evocloud_timers_error, evocloud_error, sizeof(evocloud_timers_error));
     return fetched;
 }
 
@@ -790,6 +876,74 @@ void evocloud_summarise(char *summary, const size_t size) {
     }
 }
 
+char evocloud_timers_message[8192];
+
+// {"ts", "ok": true, "count", "timers": [{"number", "days", "time", "mode", "active"}, ...]} or {"ts", "ok": false, "error"}
+void evocloud_timers_publish(const time_t ts) {
+    text_t text = { evocloud_timers_message, sizeof(evocloud_timers_message), 0 };
+    text_add(&text, "{\"ts\":%lld,\"ok\":%s", (long long)ts, evocloud_timers_ok ? "true" : "false");
+    if (evocloud_timers_ok) {
+        text_add(&text, ",\"count\":%d,\"timers\":[", evocloud_timers_count);
+        for (int i = 0; i < evocloud_timers_count; i++) {
+            const evocloud_timer_t *timer = &evocloud_timers[i];
+            text_add(&text, "%s{\"number\":%d,\"days\":", i > 0 ? "," : "", timer->number);
+            text_add_string(&text, timer->days);
+            text_add(&text, ",\"time\":");
+            text_add_string(&text, timer->time);
+            text_add(&text, ",\"mode\":");
+            text_add_string(&text, timer->mode);
+            text_add(&text, ",\"active\":%s}", evocloud_timer_active(timer) ? "true" : "false");
+        }
+        text_add(&text, "]");
+    } else {
+        text_add(&text, ",\"error\":");
+        text_add_string(&text, evocloud_timers_error);
+    }
+    text_add(&text, "}");
+    if (text.length >= text.size) {
+        fprintf(stderr, "evocloud: the timers' message is longer than %zu, not published\n", sizeof(evocloud_timers_message));
+        return;
+    }
+    mqtt_send_with(evocloud_timers_topic, evocloud_timers_message, (int)text.length, EVOCLOUD_QOS, EVOCLOUD_RETAIN);
+    if (debug)
+        printf("published '%s': %s\n", evocloud_timers_topic, evocloud_timers_message);
+}
+
+// for the journal: each timer (the cloud's state when it isn't "Active"), or none
+void evocloud_timers_summarise(char *summary, const size_t size) {
+    text_t text = { summary, size, 0 };
+    summary[0] = '\0';
+    if (evocloud_timers_count == 0)
+        text_add(&text, "none");
+    for (int i = 0; i < evocloud_timers_count; i++) {
+        const evocloud_timer_t *timer = &evocloud_timers[i];
+        text_add(&text, "%s#%d %s %s %s", i > 0 ? "; " : "", timer->number, timer->days, timer->time, timer->mode);
+        if (!evocloud_timer_active(timer))
+            text_add(&text, " (%s)", timer->state[0] != '\0' ? timer->state : "not active");
+    }
+}
+
+char evocloud_timers_summary_last[1024] = "";
+bool evocloud_timers_failing = false;
+
+// published each check; a line when they change, when they can't be read (only if the alarms could: else the alarms' line says why),
+// and when they can be again
+void evocloud_timers_report(const time_t ts, const bool alarms_fetched) {
+    evocloud_timers_publish(ts);
+    if (!evocloud_timers_ok) {
+        if (!evocloud_timers_failing && alarms_fetched)
+            fprintf(stderr, "evocloud: can't read the timers (%s), will try again at the next check\n", evocloud_timers_error);
+        evocloud_timers_failing = true;
+        return;
+    }
+    char summary[sizeof(evocloud_timers_summary_last)];
+    evocloud_timers_summarise(summary, sizeof(summary));
+    if (evocloud_timers_failing || strcmp(summary, evocloud_timers_summary_last) != 0)
+        printf("evocloud: timers: %s\n", summary);
+    memcpy(evocloud_timers_summary_last, summary, sizeof(evocloud_timers_summary_last));
+    evocloud_timers_failing = false;
+}
+
 char evocloud_summary_last[1024] = "";
 bool evocloud_failing = false;
 time_t evocloud_checked = 0, evocloud_next = 0; // the last check (whatever its outcome), and the next
@@ -800,6 +954,7 @@ void evocloud_check(const time_t ts) {
     if (evocloud_running != NULL && !*evocloud_running)
         return; // stopped during it: no verdict
     evocloud_checked = ts;
+    evocloud_timers_report(ts, fetched);
     if (!fetched) {
         evocloud_publish(ts, false);
         if (!evocloud_failing)
@@ -1073,6 +1228,10 @@ static bool request_handle(const char *op, const cJSON *request, cJSON *result, 
             cJSON_AddNumberToObject(result, "active", evocloud_active_count());
             cJSON_AddNumberToObject(result, "listed", evocloud_listed_count);
         }
+        if (evocloud_timers_ok)
+            cJSON_AddNumberToObject(result, "timers", evocloud_timers_count);
+        else
+            cJSON_AddStringToObject(result, "timers_error", evocloud_timers_error);
         return true;
     }
     snprintf(error, error_size, "no op '%s'", op);
@@ -1113,6 +1272,12 @@ static void request_ping_link(cJSON *result) {
             cJSON_AddStringToObject(cloud, "error", evocloud_error);
         else if (evocloud_checked != 0)
             cJSON_AddNumberToObject(cloud, "active", evocloud_listed_count);
+        if (evocloud_checked != 0) {
+            if (evocloud_timers_ok)
+                cJSON_AddNumberToObject(cloud, "timers", evocloud_timers_count);
+            else
+                cJSON_AddStringToObject(cloud, "timers_error", evocloud_timers_error);
+        }
     }
 }
 
@@ -1128,9 +1293,9 @@ void message_receive(const char *topic, const char *payload, const int length) {
 void execute(volatile bool *running) {
     printf("executing (host='%s', port=%d, unit=%d, timeout=%d ms, interval=%d seconds, topic='%s')\n", evoair_host, evoair_port, evoair_unit, evoair_timeout, interval, mqtt_topic_state);
     if (evocloud_enabled)
-        printf("evocloud: the alarms every %d seconds (%s, equipment %d), topic='%s'\n", evocloud_interval, evocloud_url, evocloud_equipment, evocloud_topic);
+        printf("evocloud: the alarms and timers every %d seconds (%s, equipment %d), topics='%s', '%s'\n", evocloud_interval, evocloud_url, evocloud_equipment, evocloud_topic, evocloud_timers_topic);
     else
-        printf("evocloud: the alarms aren't checked (no evocloud-email and evocloud-password, or evocloud-interval 0)\n");
+        printf("evocloud: the alarms and timers aren't checked (no evocloud-email and evocloud-password, or evocloud-interval 0)\n");
     if (clock_interval > 0)
         printf("clock: the unit's set to the local time (%s) at the start and every %d seconds\n", *clock_zone ? clock_zone : "the host's zone", clock_interval);
     evocloud_running = running;
